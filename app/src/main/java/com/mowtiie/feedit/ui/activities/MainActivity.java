@@ -47,7 +47,6 @@ import com.mowtiie.feedit.util.ArticleSwipeCallback;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.InsetsUtil;
-import com.mowtiie.feedit.util.PrefsKeys;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -138,7 +137,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
     @Override
     protected void onResume() {
         super.onResume();
-        String layoutStyle = getSharedPreferences(PrefsKeys.PREFS_NAME, MODE_PRIVATE).getString(PrefsKeys.ARTICLE_LAYOUT_STYLE, PrefsKeys.DEFAULT_LAYOUT);
+        String layoutStyle = viewModel.getArticleLayoutStyle();
         adapter.setLayoutStyle(layoutStyle);
         syncFilterChips();
         if (skipNextResumeRefresh) {
@@ -150,10 +149,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
     }
 
     private void applyStartupPage() {
-        String startupPage = getSharedPreferences(PrefsKeys.PREFS_NAME, MODE_PRIVATE)
-                .getString(PrefsKeys.STARTUP_PAGE, PrefsKeys.STARTUP_PAGE_ALL);
-
-        if (PrefsKeys.STARTUP_PAGE_STARRED.equals(startupPage)) {
+        if (viewModel.isStartupPageStarred()) {
             viewModel.selectStarred();
             setTitle(R.string.nav_starred);
             selectedNavId = R.id.nav_starred;
@@ -175,11 +171,9 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
                 == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        android.content.SharedPreferences prefs = getSharedPreferences(PrefsKeys.PREFS_NAME, MODE_PRIVATE);
-        if (prefs.getBoolean(PrefsKeys.NOTIFICATION_PROMPT_SHOWN, false)) {
+        if (!viewModel.consumeNotificationPrompt()) {
             return;
         }
-        prefs.edit().putBoolean(PrefsKeys.NOTIFICATION_PROMPT_SHOWN, true).apply();
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_notification_title)

@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.data.RepositoryCallback;
+import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.util.GlideImageGetter;
 
@@ -33,6 +34,10 @@ public class ArticleViewModel extends AndroidViewModel {
     public ArticleViewModel(@NonNull Application application) {
         super(application);
         repository = FeedRepository.getInstance(application);
+    }
+
+    public String getReaderTextSize() {
+        return SettingsRepository.getInstance(getApplication()).getReaderTextSize();
     }
 
     public LiveData<Article> getArticle() {
