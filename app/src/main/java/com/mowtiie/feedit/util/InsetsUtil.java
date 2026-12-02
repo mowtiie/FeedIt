@@ -18,6 +18,19 @@ public final class InsetsUtil {
         applyEdgeToEdgeInsets(topBar, bottomContent, 0);
     }
 
+    /**
+     * For a fragment's scrolling content: the host owns the top inset (its app bar), so this only
+     * pads the sides and bottom, plus {@code extraBottomPx} so content can scroll clear of a FAB.
+     */
+    public static void applyBottomInsets(@NonNull View content, int extraBottomPx) {
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, v.getPaddingTop(), bars.right, bars.bottom + extraBottomPx);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(content);
+    }
+
     /** Like the two-argument form, with extra bottom padding (px) so content can scroll clear of a FAB. */
     public static void applyEdgeToEdgeInsets(@NonNull View topBar, @Nullable View bottomContent, int extraBottomPx) {
         if (bottomContent != null) {
@@ -42,5 +55,6 @@ public final class InsetsUtil {
             v.setLayoutParams(lp);
             return windowInsets;
         });
+        ViewCompat.requestApplyInsets(fab);
     }
 }

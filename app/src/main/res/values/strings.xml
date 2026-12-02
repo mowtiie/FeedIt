@@ -236,7 +236,7 @@
     <string name="fab_menu_feed">Feed</string>
     <string name="fab_menu_tag">Tag</string>
     <string name="content_desc_close_menu">Close menu</string>
-    <string name="fab_new">New</string>
+    <string name="fab_new">New item</string>
     <string name="fab_new_feed">New feed</string>
     <string name="fab_new_tag">New tag</string>
     <string name="hint_search_tags">Search tags</string>

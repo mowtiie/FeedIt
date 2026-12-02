@@ -1,19 +1,27 @@
-package com.mowtiie.feedit.ui.activities;
+package com.mowtiie.feedit.ui.fragments;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.Menu;
+import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.MenuProvider;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mowtiie.feedit.R;
-import com.mowtiie.feedit.databinding.ActivityAddEditFeedBinding;
 import com.mowtiie.feedit.databinding.DialogTagEditorBinding;
+import com.mowtiie.feedit.databinding.FragmentAddEditFeedBinding;
 import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.model.Tag;
 import com.mowtiie.feedit.ui.viewmodel.FeedEditViewModel;
@@ -24,38 +32,38 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class AddEditFeedActivity extends FeedItActivity {
+public class AddEditFeedFragment extends Fragment {
 
-    public static final String EXTRA_FEED_ID = "extra_feed_id";
+    public static final String ARG_FEED_ID = "feedId";
 
-    private ActivityAddEditFeedBinding binding;
+    private FragmentAddEditFeedBinding binding;
     private FeedEditViewModel viewModel;
 
     private List<Tag> latestTags = new ArrayList<>();
     private Set<Long> latestSelectedIds = new HashSet<>();
 
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentAddEditFeedBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        binding = ActivityAddEditFeedBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-        InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.scrollContent);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
 
-        setSupportActionBar(binding.toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
+        InsetsUtil.applyBottomInsets(binding.scrollContent, 0);
 
         viewModel = new ViewModelProvider(this).get(FeedEditViewModel.class);
 
-        long feedId = getIntent().getLongExtra(EXTRA_FEED_ID, 0L);
+        long feedId = getArguments() != null ? getArguments().getLong(ARG_FEED_ID, 0L) : 0L;
         if (feedId != 0L) {
             viewModel.setEditingFeedId(feedId);
-            setTitle(R.string.title_edit_feed);
+            requireActivity().setTitle(R.string.title_edit_feed);
         } else {
-            setTitle(R.string.title_add_feed);
+            requireActivity().setTitle(R.string.title_add_feed);
         }
 
         binding.toggleOpenMode.check(viewModel.getInitialOpenMode() == Feed.OPEN_MODE_BROWSER
@@ -63,6 +71,13 @@ public class AddEditFeedActivity extends FeedItActivity {
                 : R.id.button_open_in_app);
         setupListeners();
         observeViewModel();
+        addMenu();
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
     }
 
     private void setupListeners() {
@@ -79,30 +94,30 @@ public class AddEditFeedActivity extends FeedItActivity {
     }
 
     private void observeViewModel() {
-        viewModel.getAllTags().observe(this, tags -> {
+        viewModel.getAllTags().observe(getViewLifecycleOwner(), tags -> {
             latestTags = tags;
             renderTagChips();
         });
-        viewModel.getSelectedTagIds().observe(this, ids -> {
+        viewModel.getSelectedTagIds().observe(getViewLifecycleOwner(), ids -> {
             latestSelectedIds = ids;
             renderTagChips();
         });
-        viewModel.getFormState().observe(this, this::prefillForm);
-        viewModel.isLoading().observe(this, this::setLoading);
-        viewModel.getStatusMessage().observe(this, status -> {
+        viewModel.getFormState().observe(getViewLifecycleOwner(), this::prefillForm);
+        viewModel.isLoading().observe(getViewLifecycleOwner(), this::setLoading);
+        viewModel.getStatusMessage().observe(getViewLifecycleOwner(), status -> {
             if (status != null) {
                 binding.textSavingStatus.setText(status);
             }
         });
         binding.buttonCancelSaving.setOnClickListener(v -> viewModel.cancelSave());
-        viewModel.getErrorMessage().observe(this, message -> {
+        viewModel.getErrorMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             }
         });
-        viewModel.getSaved().observe(this, saved -> {
+        viewModel.getSaved().observe(getViewLifecycleOwner(), saved -> {
             if (saved) {
-                finish();
+                NavHostFragment.findNavController(this).popBackStack();
             }
         });
     }
@@ -130,7 +145,7 @@ public class AddEditFeedActivity extends FeedItActivity {
         binding.chipGroupTags.removeAllViews();
 
         for (Tag tag : latestTags) {
-            Chip chip = new Chip(this);
+            Chip chip = new Chip(requireContext());
             chip.setText(tag.getName());
             chip.setCheckable(true);
             chip.setChecked(latestSelectedIds.contains(tag.getId()));
@@ -138,7 +153,7 @@ public class AddEditFeedActivity extends FeedItActivity {
             binding.chipGroupTags.addView(chip);
         }
 
-        Chip addChip = new Chip(this);
+        Chip addChip = new Chip(requireContext());
         addChip.setText(R.string.action_add_tag);
         addChip.setCheckable(false);
         addChip.setOnClickListener(v -> showCreateTagDialog());
@@ -148,7 +163,7 @@ public class AddEditFeedActivity extends FeedItActivity {
     private void showCreateTagDialog() {
         DialogTagEditorBinding dialogBinding = DialogTagEditorBinding.inflate(getLayoutInflater());
 
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_create_tag_title)
                 .setView(dialogBinding.getRoot())
                 .setPositiveButton(R.string.action_create, (dialog, which) -> {
@@ -162,24 +177,23 @@ public class AddEditFeedActivity extends FeedItActivity {
                 .show();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_add_edit_feed, menu);
-        return true;
-    }
+    private void addMenu() {
+        requireActivity().addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
+                menuInflater.inflate(R.menu.menu_add_edit_feed, menu);
+            }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-        if (id == android.R.id.home) {
-            finish();
-            return true;
-        } else if (id == R.id.action_save) {
-            String url = binding.editFeedUrl.getText() != null ? binding.editFeedUrl.getText().toString() : "";
-            String title = binding.editFeedTitle.getText() != null ? binding.editFeedTitle.getText().toString() : "";
-            viewModel.save(url, title);
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
+            @Override
+            public boolean onMenuItemSelected(@NonNull MenuItem item) {
+                if (item.getItemId() != R.id.action_save) {
+                    return false;
+                }
+                String url = binding.editFeedUrl.getText() != null ? binding.editFeedUrl.getText().toString() : "";
+                String title = binding.editFeedTitle.getText() != null ? binding.editFeedTitle.getText().toString() : "";
+                viewModel.save(url, title);
+                return true;
+            }
+        }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }
 }
