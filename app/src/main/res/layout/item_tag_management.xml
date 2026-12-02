@@ -33,31 +33,19 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:minHeight="56dp"
+        app:cardBackgroundColor="?attr/colorSurfaceBright">
 
-        <LinearLayout
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/text_tag_name"
+            style="@style/Widget.Material3.TextView.ListItem.LabelText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_gravity="center_vertical"
+            android:ellipsize="end"
+            android:maxLines="1" />
 
-            <ImageView
-                style="@style/Widget.Material3.ImageView.ListItem.LeadingIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_tag" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text_tag_name"
-                style="@style/Widget.Material3.TextView.ListItem.LabelText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1" />
-
-        </LinearLayout>
     </com.google.android.material.listitem.ListItemCardView>
 
 </com.google.android.material.listitem.ListItemLayout>
