@@ -67,6 +67,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
     private static final int FAB_CLEARANCE_DP = 88;
+    /** Ask for the next page when this few rows remain below the last visible one. */
+    private static final int LOAD_MORE_THRESHOLD = 20;
 
     private FragmentArticlesBinding binding;
     private MainViewModel viewModel;
@@ -167,6 +169,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy > 0) {
                     fabMenu.setScrollShrunk(true);
+                    maybeLoadMore((LinearLayoutManager) recyclerView.getLayoutManager());
                 } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
                     fabMenu.setScrollShrunk(false);
                 }
@@ -183,6 +186,13 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                 viewModel.toggleStarred(item.getArticle());
             }
         });
+    }
+
+    private void maybeLoadMore(LinearLayoutManager layoutManager) {
+        if (layoutManager != null
+                && layoutManager.findLastVisibleItemPosition() >= adapter.getItemCount() - LOAD_MORE_THRESHOLD) {
+            viewModel.loadMore();
+        }
     }
 
     private void setupAddFab() {
@@ -209,7 +219,20 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             closeMenuOnBack.setEnabled(fabMenu.isExpanded());
             syncMarkAllReadFab();
         });
-        binding.fabMarkAllRead.setOnClickListener(v -> showMarkedReadSnackbar(viewModel.markAllRead()));
+        binding.fabMarkAllRead.setOnClickListener(v -> viewModel.markAllRead(new RepositoryCallback<List<Long>>() {
+            @Override
+            public void onComplete(List<Long> ids) {
+                if (binding != null) {
+                    syncMarkAllReadFab();
+                    showMarkedReadSnackbar(ids);
+                }
+            }
+
+            @Override
+            public void onError(Exception e) {
+                // nothing was changed; the button stays available to try again
+            }
+        }));
     }
 
     /** Mark-all-read sits above the add button and only shows while something visible is unread. */
@@ -217,14 +240,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         if (binding == null) {
             return;
         }
-        boolean anyUnread = false;
-        for (ArticleUiState item : adapter.getCurrentList()) {
-            if (!item.getArticle().isRead()) {
-                anyUnread = true;
-                break;
-            }
-        }
-        if (anyUnread && !fabMenu.isExpanded()) {
+        if (viewModel.hasUnreadInView() && !fabMenu.isExpanded()) {
             binding.fabMarkAllRead.show();
         } else {
             binding.fabMarkAllRead.hide();

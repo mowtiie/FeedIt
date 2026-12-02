@@ -21,6 +21,11 @@ public final class SyncScheduler {
     public static final String MANUAL_SYNC_WORK_NAME = "feedit_manual_sync";
     private static final String FEED_SYNC_WORK_NAME_PREFIX = "feedit_feed_sync_";
 
+    /** A background run right after a manual one has nothing new to find. */
+    private static final long PERIODIC_MIN_FEED_AGE_SECONDS = 5L * 60L;
+    /** Pull-to-refresh twice in a minute shouldn't hit every server twice. */
+    private static final long MANUAL_MIN_FEED_AGE_SECONDS = 60L;
+
     private SyncScheduler() {
     }
 
@@ -30,6 +35,7 @@ public final class SyncScheduler {
 
         PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
                 SyncWorker.class, clampedMinutes, TimeUnit.MINUTES)
+                .setInputData(minAgeData(PERIODIC_MIN_FEED_AGE_SECONDS))
                 .setConstraints(buildConstraints(context))
                 .build();
 
@@ -38,6 +44,7 @@ public final class SyncScheduler {
 
     public static void triggerManualSync(Context context) {
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(SyncWorker.class)
+                .setInputData(minAgeData(MANUAL_MIN_FEED_AGE_SECONDS))
                 .setConstraints(new Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
                         .build())
@@ -57,6 +64,10 @@ public final class SyncScheduler {
 
         WorkManager.getInstance(context)
                 .enqueueUniqueWork(feedSyncWorkName(feedId), ExistingWorkPolicy.REPLACE, request);
+    }
+
+    private static Data minAgeData(long seconds) {
+        return new Data.Builder().putLong(SyncWorker.KEY_MIN_FEED_AGE_SECONDS, seconds).build();
     }
 
     public static String feedSyncWorkName(long feedId) {

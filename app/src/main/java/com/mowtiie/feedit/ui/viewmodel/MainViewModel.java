@@ -10,6 +10,7 @@ import androidx.lifecycle.MediatorLiveData;
 
 import com.mowtiie.feedit.data.ArticleDao;
 import com.mowtiie.feedit.data.ArticleList;
+import com.mowtiie.feedit.data.ArticlePage;
 import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.data.SettingsRepository;
@@ -46,6 +47,8 @@ public class MainViewModel extends AndroidViewModel {
     private List<Article> latestArticles = new ArrayList<>();
     private List<FeedTags> latestFeeds = new ArrayList<>();
     private boolean feedsLoaded = false;
+    /** An unread article matches the view but sits beyond the pages loaded so far. */
+    private boolean unreadBeyondLoaded = false;
 
     public MainViewModel(@NonNull Application application) {
         super(application);
@@ -56,8 +59,9 @@ public class MainViewModel extends AndroidViewModel {
         showRead = settings.isShowRead();
         showUnread = settings.isShowUnread();
 
-        articleUiStates.addSource(articleList.getArticles(), articles -> {
-            latestArticles = articles;
+        articleUiStates.addSource(articleList.getPage(), page -> {
+            latestArticles = page.getArticles();
+            unreadBeyondLoaded = page.hasUnread() && !anyUnreadLoaded();
             articleUiStates.setValue(buildUiStates());
         });
         articleUiStates.addSource(repository.getFeedsWithTags(), feeds -> {
@@ -65,7 +69,6 @@ public class MainViewModel extends AndroidViewModel {
             feedsLoaded = true;
             articleUiStates.setValue(buildUiStates());
         });
-
     }
 
     @Override
@@ -172,16 +175,44 @@ public class MainViewModel extends AndroidViewModel {
         repository.setArticleStarred(article.getId(), newValue);
     }
 
-    /** Marks every unread article in the current view (scope, starred, search) as read and returns their ids. */
-    public List<Long> markAllRead() {
-        List<Long> ids = new ArrayList<>();
+    /**
+     * Marks every unread article the current view matches (scope, filter, search) as read, including
+     * ones on pages that haven't been loaded, and reports their ids so the caller can offer Undo.
+     */
+    public void markAllRead(RepositoryCallback<List<Long>> callback) {
+        repository.getUnreadArticleIds(scopeFeedId, scopeTagId, showRead, showUnread, starredOnly, searchQuery,
+                new RepositoryCallback<List<Long>>() {
+                    @Override
+                    public void onComplete(List<Long> ids) {
+                        unreadBeyondLoaded = false;
+                        setReadForIds(ids, true);
+                        callback.onComplete(ids);
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        callback.onError(e);
+                    }
+                });
+    }
+
+    /** True when something in the current view is unread, whether or not it has been loaded yet. */
+    public boolean hasUnreadInView() {
+        return unreadBeyondLoaded || anyUnreadLoaded();
+    }
+
+    private boolean anyUnreadLoaded() {
         for (Article article : latestArticles) {
             if (!article.isRead()) {
-                ids.add(article.getId());
+                return true;
             }
         }
-        setReadForIds(ids, true);
-        return ids;
+        return false;
+    }
+
+    /** Called as the list nears its end; widens the loaded window by one page if there is more. */
+    public void loadMore() {
+        articleList.loadMore();
     }
 
     public void markUnread(List<Long> articleIds) {
