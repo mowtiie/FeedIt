@@ -35,7 +35,7 @@
         android:clickable="true"
         android:focusable="true"
         android:minHeight="56dp"
-        app:cardBackgroundColor="?attr/colorSurfaceBright">
+        app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_tag_name"
