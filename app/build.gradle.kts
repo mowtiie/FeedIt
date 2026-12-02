@@ -86,6 +86,8 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.swiperefreshlayout)
     implementation(libs.work.runtime)
+    implementation(libs.navigation.fragment)
+    implementation(libs.navigation.ui)
     implementation(libs.glide)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)

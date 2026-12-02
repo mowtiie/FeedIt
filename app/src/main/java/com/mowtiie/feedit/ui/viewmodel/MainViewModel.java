@@ -17,7 +17,6 @@ import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.FeedTags;
 import com.mowtiie.feedit.model.Tag;
 import com.mowtiie.feedit.util.ArticleUiState;
-import com.mowtiie.feedit.util.PrefsKeys;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -94,29 +93,8 @@ public class MainViewModel extends AndroidViewModel {
         refresh();
     }
 
-    public LiveData<List<FeedTags>> getFeeds() {
-        return repository.getFeedsWithTags();
-    }
-
-    public LiveData<List<Tag>> getTags() {
-        return repository.getTags();
-    }
-
-    public LiveData<Map<Long, Integer>> getUnreadCounts() {
-        return repository.getUnreadCounts();
-    }
-
     public String getArticleLayoutStyle() {
         return settings.getArticleLayoutStyle();
-    }
-
-    public boolean isStartupPageStarred() {
-        return PrefsKeys.STARTUP_PAGE_STARRED.equals(settings.getStartupPage());
-    }
-
-    /** True once, the first time it is asked; the caller then shows the notification prompt. */
-    public boolean consumeNotificationPrompt() {
-        return settings.consumeNotificationPrompt();
     }
 
     public void importOpml(Uri uri, RepositoryCallback<Integer> callback) {
@@ -125,10 +103,6 @@ public class MainViewModel extends AndroidViewModel {
 
     public void saveTag(Tag tag, RepositoryCallback<Long> callback) {
         repository.saveTag(tag, callback);
-    }
-
-    public LiveData<Integer> getStarredCount() {
-        return repository.getStarredCount();
     }
 
     public boolean isFeedsLoaded() {

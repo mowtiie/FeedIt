@@ -1,22 +1,26 @@
-package com.mowtiie.feedit.ui.activities;
+package com.mowtiie.feedit.ui.fragments;
 
 import android.content.Intent;
 import android.content.res.AssetManager;
 import android.os.Bundle;
-import android.view.MenuItem;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mowtiie.feedit.BuildConfig;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.model.Feed;
-import com.mowtiie.feedit.databinding.ActivitySettingsBinding;
+import com.mowtiie.feedit.databinding.FragmentSettingsBinding;
 import com.mowtiie.feedit.ui.viewmodel.SettingsViewModel;
 import com.mowtiie.feedit.util.BatteryOptimizationHelper;
 import com.mowtiie.feedit.util.BrowserUtil;
@@ -28,9 +32,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 
-public class SettingsActivity extends FeedItActivity {
+public class SettingsFragment extends Fragment {
 
-    private ActivitySettingsBinding binding;
+    private FragmentSettingsBinding binding;
     private SettingsViewModel viewModel;
     private int easterEggCounter;
 
@@ -48,25 +52,29 @@ public class SettingsActivity extends FeedItActivity {
                 }
             });
 
+    @Nullable
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentSettingsBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
 
-        binding = ActivitySettingsBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-        InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.scrollContent);
-
-        setSupportActionBar(binding.toolbar);
-        if (getSupportActionBar() != null) {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-        }
-        setTitle(R.string.title_settings);
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        InsetsUtil.applyBottomInsets(binding.scrollContent, 0);
 
         viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
 
         setupListeners();
         observeViewModel();
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
     }
 
     private void setupListeners() {
@@ -117,7 +125,7 @@ public class SettingsActivity extends FeedItActivity {
             boolean changed = !level.equals(viewModel.getContrastLevel().getValue());
             viewModel.setContrastLevel(level);
             if (changed) {
-                recreate();
+                requireActivity().recreate();
             }
         });
 
@@ -125,12 +133,13 @@ public class SettingsActivity extends FeedItActivity {
             boolean actuallyChanged = checked != Boolean.TRUE.equals(viewModel.getDynamicColorsEnabled().getValue());
             viewModel.setDynamicColorsEnabled(checked);
             if (actuallyChanged) {
-                recreate();
+                requireActivity().recreate();
             }
         });
 
         binding.rowArticleLayout.setOnClickListener(v -> showArticleLayoutDialog());
-        binding.rowFeedNotifications.setOnClickListener(v -> startActivity(new Intent(this, FeedNotificationSettingsActivity.class)));
+        binding.rowFeedNotifications.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.feedNotificationsFragment));
         binding.rowSyncFrequency.setOnClickListener(v -> showSyncFrequencyDialog());
         binding.rowRetention.setOnClickListener(v -> showRetentionDialog());
         binding.rowDefaultOpenMode.setOnClickListener(v -> showDefaultOpenModeDialog());
@@ -143,20 +152,20 @@ public class SettingsActivity extends FeedItActivity {
         binding.textVersionValue.setText(BuildConfig.VERSION_NAME);
         binding.rowVersion.setOnClickListener(v -> onVersionClicked());
         binding.rowLicense.setOnClickListener(v -> showLicenseDialog());
-        binding.rowSourceCode.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_source_code)));
-        binding.rowSupport.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_support)));
-        binding.rowAuthor.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_author)));
+        binding.rowSourceCode.setOnClickListener(v -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_source_code)));
+        binding.rowSupport.setOnClickListener(v -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_support)));
+        binding.rowAuthor.setOnClickListener(v -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_author)));
     }
 
     private void onVersionClicked() {
         easterEggCounter++;
         if (easterEggCounter == 7) {
-            Toast.makeText(this, R.string.app_easter_egg, Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.app_easter_egg, Toast.LENGTH_SHORT).show();
         }
     }
 
     private void showLicenseDialog() {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.preferences_app_license)
                 .setMessage(readLicenseFromAssets())
                 .setPositiveButton(R.string.button_close, null)
@@ -165,7 +174,7 @@ public class SettingsActivity extends FeedItActivity {
 
     private String readLicenseFromAssets() {
         StringBuilder stringBuilder = new StringBuilder();
-        AssetManager assetManager = getAssets();
+        AssetManager assetManager = requireContext().getAssets();
 
         try (InputStream inputStream = assetManager.open("license.txt");
              BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
@@ -174,36 +183,36 @@ public class SettingsActivity extends FeedItActivity {
                 stringBuilder.append(line).append("\n");
             }
         } catch (IOException e) {
-            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
         }
         return stringBuilder.toString();
     }
 
     private void handleBatteryOptimizationClick() {
-        Intent intent = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(this)
-                ? BatteryOptimizationHelper.buildAppSettingsIntent(this)
-                : BatteryOptimizationHelper.buildRequestExemptionIntent(this);
+        Intent intent = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(requireContext())
+                ? BatteryOptimizationHelper.buildAppSettingsIntent(requireContext())
+                : BatteryOptimizationHelper.buildRequestExemptionIntent(requireContext());
         startActivity(intent);
     }
 
     @Override
-    protected void onResume() {
+    public void onResume() {
         super.onResume();
         updateBatteryOptimizationRow();
     }
 
     private void updateBatteryOptimizationRow() {
-        boolean unrestricted = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(this);
+        boolean unrestricted = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(requireContext());
         binding.textBatteryOptimizationValue.setText(unrestricted
                 ? R.string.battery_optimization_unrestricted
                 : R.string.battery_optimization_restricted);
     }
 
     private void observeViewModel() {
-        viewModel.getWifiOnly().observe(this, checked -> binding.switchWifiOnly.setChecked(checked));
-        viewModel.getNotificationsEnabled().observe(this, checked -> binding.switchNotifications.setChecked(checked));
+        viewModel.getWifiOnly().observe(getViewLifecycleOwner(), checked -> binding.switchWifiOnly.setChecked(checked));
+        viewModel.getNotificationsEnabled().observe(getViewLifecycleOwner(), checked -> binding.switchNotifications.setChecked(checked));
 
-        viewModel.getDarkMode().observe(this, mode -> {
+        viewModel.getDarkMode().observe(getViewLifecycleOwner(), mode -> {
             int id;
             if ("light".equals(mode)) {
                 id = R.id.button_dark_light;
@@ -215,7 +224,7 @@ public class SettingsActivity extends FeedItActivity {
             binding.toggleDarkMode.check(id);
         });
 
-        viewModel.getStartupPage().observe(this, page -> {
+        viewModel.getStartupPage().observe(getViewLifecycleOwner(), page -> {
             int id;
             if (PrefsKeys.STARTUP_PAGE_STARRED.equals(page)) {
                 id = R.id.button_startup_starred;
@@ -225,7 +234,7 @@ public class SettingsActivity extends FeedItActivity {
             binding.toggleStartupPage.check(id);
         });
 
-        viewModel.getContrastLevel().observe(this, level -> {
+        viewModel.getContrastLevel().observe(getViewLifecycleOwner(), level -> {
             int id;
             if (PrefsKeys.CONTRAST_MEDIUM.equals(level)) {
                 id = R.id.button_contrast_medium;
@@ -237,32 +246,32 @@ public class SettingsActivity extends FeedItActivity {
             binding.toggleContrast.check(id);
         });
 
-        viewModel.getDynamicColorsEnabled().observe(this, enabled -> binding.switchDynamicColors.setChecked(enabled));
+        viewModel.getDynamicColorsEnabled().observe(getViewLifecycleOwner(), enabled -> binding.switchDynamicColors.setChecked(enabled));
 
-        viewModel.getArticleLayoutStyle().observe(this, style ->
+        viewModel.getArticleLayoutStyle().observe(getViewLifecycleOwner(), style ->
                 binding.textArticleLayoutValue.setText(articleLayoutDisplayName(style)));
 
-        viewModel.getSyncIntervalMinutes().observe(this, minutes ->
+        viewModel.getSyncIntervalMinutes().observe(getViewLifecycleOwner(), minutes ->
                 binding.textSyncFrequencyValue.setText(syncFrequencyDisplayName(minutes)));
 
-        viewModel.getDefaultOpenMode().observe(this, mode ->
+        viewModel.getDefaultOpenMode().observe(getViewLifecycleOwner(), mode ->
                 binding.textDefaultOpenModeValue.setText(mode == Feed.OPEN_MODE_BROWSER
                         ? R.string.option_open_browser
                         : R.string.option_open_in_app));
-        viewModel.getReaderTextSize().observe(this, size ->
+        viewModel.getReaderTextSize().observe(getViewLifecycleOwner(), size ->
                 binding.textReaderTextSizeValue.setText(readerTextSizeLabels()[readerTextSizeIndex(size)]));
-        viewModel.getRetentionDays().observe(this, days ->
+        viewModel.getRetentionDays().observe(getViewLifecycleOwner(), days ->
                 binding.textRetentionValue.setText(retentionDisplayName(days)));
 
-        viewModel.getOpmlBusy().observe(this, busy -> {
+        viewModel.getOpmlBusy().observe(getViewLifecycleOwner(), busy -> {
             binding.progressOpml.setVisibility(busy ? View.VISIBLE : View.GONE);
             binding.buttonImportOpml.setEnabled(!busy);
             binding.buttonExportOpml.setEnabled(!busy);
         });
 
-        viewModel.getOpmlMessage().observe(this, message -> {
+        viewModel.getOpmlMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -288,7 +297,7 @@ public class SettingsActivity extends FeedItActivity {
             }
         }
 
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_article_layout_title)
                 .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
                     viewModel.setArticleLayoutStyle(values[which]);
@@ -331,7 +340,7 @@ public class SettingsActivity extends FeedItActivity {
     }
 
     private void showReaderTextSizeDialog() {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_reader_text_size_title)
                 .setSingleChoiceItems(readerTextSizeLabels(), readerTextSizeIndex(viewModel.getReaderTextSize().getValue()), (dialog, which) -> {
                     viewModel.setReaderTextSize(READER_TEXT_SIZE_VALUES[which]);
@@ -344,7 +353,7 @@ public class SettingsActivity extends FeedItActivity {
         String[] labels = {getString(R.string.option_open_in_app), getString(R.string.option_open_browser)};
         Integer current = viewModel.getDefaultOpenMode().getValue();
         int checked = current != null && current == Feed.OPEN_MODE_BROWSER ? 1 : 0;
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_default_open_mode_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     viewModel.setDefaultOpenMode(which == 1 ? Feed.OPEN_MODE_BROWSER : Feed.OPEN_MODE_IN_APP);
@@ -384,7 +393,7 @@ public class SettingsActivity extends FeedItActivity {
             }
         }
 
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_retention_title)
                 .setSingleChoiceItems(retentionLabels(), checkedIndex, (dialog, which) -> {
                     viewModel.setRetentionDays(RETENTION_DAYS_OPTIONS[which]);
@@ -413,7 +422,7 @@ public class SettingsActivity extends FeedItActivity {
             }
         }
 
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.dialog_sync_frequency_title)
                 .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
                     viewModel.setSyncIntervalMinutes(values[which]);
@@ -441,14 +450,5 @@ public class SettingsActivity extends FeedItActivity {
         } else {
             return getString(R.string.option_sync_1hour);
         }
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 }

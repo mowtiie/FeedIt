@@ -17,30 +17,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FeedIt">
         <activity
-            android:name=".ui.activities.FeedNotificationSettingsActivity"
-            android:parentActivityName=".ui.activities.MainActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ui.activities.FeedArticlesActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.FeedManagementActivity" />
-        <activity
-            android:name=".ui.activities.SettingsActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
-        <activity
-            android:name=".ui.activities.AddEditFeedActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
-        <activity
-            android:name=".ui.activities.TagManagementActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
-        <activity
-            android:name=".ui.activities.FeedManagementActivity"
-            android:exported="false"
-            android:parentActivityName=".ui.activities.MainActivity" />
-        <activity
             android:name=".ui.activities.ArticleDetailActivity"
             android:exported="false"
             android:parentActivityName=".ui.activities.MainActivity" />
@@ -52,7 +28,8 @@
             android:theme="@style/Theme.FeedIt.Trampoline" />
         <activity
             android:name=".ui.activities.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
