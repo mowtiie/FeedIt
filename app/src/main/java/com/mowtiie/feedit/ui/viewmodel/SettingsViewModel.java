@@ -71,6 +71,12 @@ public class SettingsViewModel extends AndroidViewModel {
         articleLayoutStyle.setValue(settings.getArticleLayoutStyle());
     }
 
+    @Override
+    protected void onCleared() {
+        // shutdown(), not shutdownNow(): an OPML import in flight finishes instead of stopping half-way.
+        ioExecutor.shutdown();
+    }
+
     public LiveData<Boolean> getWifiOnly() {
         return wifiOnly;
     }
