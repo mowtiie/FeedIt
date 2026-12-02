@@ -133,7 +133,7 @@ public class ArticleDao {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Article> articles = new ArrayList<>();
 
-        StringBuilder sql = new StringBuilder("SELECT DISTINCT a.* FROM articles a ");
+        StringBuilder sql = new StringBuilder("SELECT " + LIST_COLUMNS + " FROM articles a ");
         List<String> args = new ArrayList<>();
 
         if (tagId != null) {
@@ -175,7 +175,7 @@ public class ArticleDao {
 
         try (Cursor cursor = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
             while (cursor.moveToNext()) {
-                articles.add(cursorToArticle(cursor));
+                articles.add(cursorToListArticle(cursor));
             }
         }
         return articles;
@@ -195,7 +195,23 @@ public class ArticleDao {
         }
     }
 
+    /**
+     * What a list row needs. The HTML ({@code summary}, {@code content}) is left out on purpose:
+     * it is the bulk of each row, no list layout shows it, and the reader loads it by id.
+     * A tag join can't repeat an article (feed_tags is keyed by feed and tag), so no DISTINCT.
+     */
+    private static final String LIST_COLUMNS = "a.id, a.feed_id, a.guid, a.title, a.link, a.author, "
+            + "a.image_url, a.published_at, a.fetched_at, a.is_read, a.is_starred";
+
     static Article cursorToArticle(Cursor cursor) {
+        Article article = cursorToListArticle(cursor);
+        article.setSummary(cursor.getString(cursor.getColumnIndexOrThrow("summary")));
+        article.setContent(cursor.getString(cursor.getColumnIndexOrThrow("content")));
+        return article;
+    }
+
+    /** Maps the {@link #LIST_COLUMNS}; summary and content stay null. */
+    static Article cursorToListArticle(Cursor cursor) {
         Article article = new Article();
         article.setId(cursor.getLong(cursor.getColumnIndexOrThrow("id")));
         article.setFeedId(cursor.getLong(cursor.getColumnIndexOrThrow("feed_id")));
@@ -203,8 +219,6 @@ public class ArticleDao {
         article.setTitle(cursor.getString(cursor.getColumnIndexOrThrow("title")));
         article.setLink(cursor.getString(cursor.getColumnIndexOrThrow("link")));
         article.setAuthor(cursor.getString(cursor.getColumnIndexOrThrow("author")));
-        article.setSummary(cursor.getString(cursor.getColumnIndexOrThrow("summary")));
-        article.setContent(cursor.getString(cursor.getColumnIndexOrThrow("content")));
         article.setImageUrl(cursor.getString(cursor.getColumnIndexOrThrow("image_url")));
         int publishedIdx = cursor.getColumnIndexOrThrow("published_at");
         article.setPublishedAt(cursor.isNull(publishedIdx) ? null : cursor.getLong(publishedIdx));

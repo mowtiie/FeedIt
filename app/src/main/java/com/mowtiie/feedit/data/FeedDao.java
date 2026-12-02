@@ -9,7 +9,9 @@ import com.mowtiie.feedit.model.FeedTags;
 import com.mowtiie.feedit.model.Tag;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class FeedDao {
 
@@ -61,26 +63,27 @@ public class FeedDao {
 
     public List<FeedTags> getAllFeedsWithTags() {
         List<Feed> feeds = getAllFeeds();
-        List<FeedTags> result = new ArrayList<>();
-        for (Feed feed : feeds) {
-            result.add(new FeedTags(feed, getTagsForFeed(feed.getId())));
-        }
-        return result;
-    }
 
-    public List<Tag> getTagsForFeed(long feedId) {
+        // One join for every feed's tags instead of one query per feed.
+        Map<Long, List<Tag>> tagsByFeed = new HashMap<>();
         SQLiteDatabase db = dbHelper.getReadableDatabase();
-        List<Tag> tags = new ArrayList<>();
-        String sql = "SELECT t.* FROM tags t " +
-                "INNER JOIN feed_tags ft ON ft.tag_id = t.id " +
-                "WHERE ft.feed_id = ? " +
-                "ORDER BY t.name COLLATE NOCASE ASC";
-        try (Cursor cursor = db.rawQuery(sql, new String[]{String.valueOf(feedId)})) {
+        String sql = "SELECT ft.feed_id AS link_feed_id, t.* FROM feed_tags ft "
+                + "INNER JOIN tags t ON t.id = ft.tag_id "
+                + "ORDER BY t.name COLLATE NOCASE ASC";
+        try (Cursor cursor = db.rawQuery(sql, null)) {
+            int feedIdIndex = cursor.getColumnIndexOrThrow("link_feed_id");
             while (cursor.moveToNext()) {
-                tags.add(TagDao.cursorToTag(cursor));
+                tagsByFeed.computeIfAbsent(cursor.getLong(feedIdIndex), k -> new ArrayList<>())
+                        .add(TagDao.cursorToTag(cursor));
             }
         }
-        return tags;
+
+        List<FeedTags> result = new ArrayList<>(feeds.size());
+        for (Feed feed : feeds) {
+            List<Tag> tags = tagsByFeed.get(feed.getId());
+            result.add(new FeedTags(feed, tags != null ? tags : new ArrayList<>()));
+        }
+        return result;
     }
 
     public void setTagsForFeed(long feedId, List<Long> tagIds) {

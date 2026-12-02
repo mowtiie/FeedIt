@@ -66,8 +66,6 @@ public class MainViewModel extends AndroidViewModel {
             articleUiStates.setValue(buildUiStates());
         });
 
-        repository.loadTags();
-        repository.loadFeedsWithTags();
     }
 
     @Override
