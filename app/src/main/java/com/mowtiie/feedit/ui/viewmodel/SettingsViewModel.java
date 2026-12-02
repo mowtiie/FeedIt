@@ -1,7 +1,6 @@
 package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
-import android.database.sqlite.SQLiteConstraintException;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
@@ -11,35 +10,16 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.data.SettingsRepository;
-import com.mowtiie.feedit.data.DatabaseHelper;
-import com.mowtiie.feedit.data.FeedDao;
 import com.mowtiie.feedit.data.FeedRepository;
-import com.mowtiie.feedit.data.TagDao;
+import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.model.Feed;
-import com.mowtiie.feedit.model.FeedTags;
-import com.mowtiie.feedit.model.Tag;
-import com.mowtiie.feedit.parser.OpmlEntry;
-import com.mowtiie.feedit.parser.OpmlExportEntry;
-import com.mowtiie.feedit.parser.OpmlParser;
-import com.mowtiie.feedit.parser.OpmlWriter;
 import com.mowtiie.feedit.sync.SyncScheduler;
 import com.mowtiie.feedit.util.ThemeManager;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class SettingsViewModel extends AndroidViewModel {
 
     private final SettingsRepository settings;
-    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
 
     private final MutableLiveData<Boolean> wifiOnly = new MutableLiveData<>();
     private final MutableLiveData<Long> syncIntervalMinutes = new MutableLiveData<>();
@@ -69,12 +49,6 @@ public class SettingsViewModel extends AndroidViewModel {
         contrastLevel.setValue(settings.getContrastLevel());
         dynamicColorsEnabled.setValue(settings.isDynamicColorsEnabled());
         articleLayoutStyle.setValue(settings.getArticleLayoutStyle());
-    }
-
-    @Override
-    protected void onCleared() {
-        // shutdown(), not shutdownNow(): an OPML import in flight finishes instead of stopping half-way.
-        ioExecutor.shutdown();
     }
 
     public LiveData<Boolean> getWifiOnly() {
@@ -189,97 +163,34 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public void exportOpml(Uri targetUri) {
         opmlBusy.setValue(true);
-        ioExecutor.execute(() -> {
-            try {
-                DatabaseHelper dbHelper = DatabaseHelper.getInstance(getApplication());
-                FeedDao feedDao = new FeedDao(dbHelper);
-                List<FeedTags> feeds = feedDao.getAllFeedsWithTags();
+        FeedRepository.getInstance(getApplication()).exportOpml(targetUri, new RepositoryCallback<Integer>() {
+            @Override
+            public void onComplete(Integer count) {
+                opmlBusy.setValue(false);
+                opmlMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_exported, count, count));
+            }
 
-                List<OpmlExportEntry> entries = new ArrayList<>();
-                for (FeedTags ft : feeds) {
-                    List<String> tagNames = new ArrayList<>();
-                    for (Tag tag : ft.getTags()) {
-                        tagNames.add(tag.getName());
-                    }
-                    entries.add(new OpmlExportEntry(
-                            ft.getFeed().getUrl(), ft.getFeed().getTitle(), ft.getFeed().getSiteUrl(), tagNames));
-                }
-
-                try (OutputStream out = getApplication().getContentResolver().openOutputStream(targetUri)) {
-                    if (out == null) {
-                        throw new IOException("Couldn't open the chosen file for writing");
-                    }
-                    new OpmlWriter().write(out, entries);
-                }
-
-                opmlMessage.postValue(getApplication().getResources().getQuantityString(R.plurals.opml_exported, entries.size(), entries.size()));
-            } catch (Exception e) {
-                opmlMessage.postValue(getApplication().getString(R.string.opml_export_failed, e.getMessage()));
-            } finally {
-                opmlBusy.postValue(false);
+            @Override
+            public void onError(Exception e) {
+                opmlBusy.setValue(false);
+                opmlMessage.setValue(getApplication().getString(R.string.opml_export_failed, e.getMessage()));
             }
         });
     }
 
-
     public void importOpml(Uri sourceUri) {
         opmlBusy.setValue(true);
-        ioExecutor.execute(() -> {
-            try (InputStream in = getApplication().getContentResolver().openInputStream(sourceUri)) {
-                if (in == null) {
-                    throw new IOException("Couldn't open the chosen file for reading");
-                }
-                List<OpmlEntry> entries = new OpmlParser().parse(in);
+        FeedRepository.getInstance(getApplication()).importOpml(sourceUri, new RepositoryCallback<Integer>() {
+            @Override
+            public void onComplete(Integer count) {
+                opmlBusy.setValue(false);
+                opmlMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_imported, count, count));
+            }
 
-                DatabaseHelper dbHelper = DatabaseHelper.getInstance(getApplication());
-                FeedDao feedDao = new FeedDao(dbHelper);
-                TagDao tagDao = new TagDao(dbHelper);
-
-                Map<String, Long> tagIdByLowerName = new HashMap<>();
-                for (Tag tag : tagDao.getAllTags()) {
-                    tagIdByLowerName.put(tag.getName().toLowerCase(Locale.US), tag.getId());
-                }
-
-                int imported = 0;
-                for (OpmlEntry entry : entries) {
-                    if (entry.getFeedUrl() == null || entry.getFeedUrl().trim().isEmpty()) {
-                        continue;
-                    }
-
-                    List<Long> tagIds = new ArrayList<>();
-                    for (String tagName : entry.getTagNames()) {
-                        String key = tagName.toLowerCase(Locale.US);
-                        Long tagId = tagIdByLowerName.get(key);
-                        if (tagId == null) {
-                            tagId = tagDao.insertTag(new Tag(tagName, null));
-                            tagIdByLowerName.put(key, tagId);
-                        }
-                        tagIds.add(tagId);
-                    }
-
-                    Feed feed = new Feed();
-                    feed.setOpenMode(settings.getDefaultOpenMode());
-                    feed.setUrl(entry.getFeedUrl());
-                    feed.setTitle(entry.getTitle());
-                    feed.setSiteUrl(entry.getSiteUrl());
-                    feed.setCreatedAt(System.currentTimeMillis());
-                    feed.setNotifyNew(true);
-                    feed.setOpenMode(Feed.OPEN_MODE_BROWSER);
-
-                    try {
-                        long feedId = feedDao.insertFeed(feed);
-                        feedDao.setTagsForFeed(feedId, tagIds);
-                        imported++;
-                    } catch (SQLiteConstraintException ignored) {
-                    }
-                }
-
-                FeedRepository.getInstance(getApplication()).loadFeedsWithTags();
-                opmlMessage.postValue(getApplication().getResources().getQuantityString(R.plurals.opml_imported, imported, imported));
-            } catch (Exception e) {
-                opmlMessage.postValue(getApplication().getString(R.string.opml_import_failed, e.getMessage()));
-            } finally {
-                opmlBusy.postValue(false);
+            @Override
+            public void onError(Exception e) {
+                opmlBusy.setValue(false);
+                opmlMessage.setValue(getApplication().getString(R.string.opml_import_failed, e.getMessage()));
             }
         });
     }

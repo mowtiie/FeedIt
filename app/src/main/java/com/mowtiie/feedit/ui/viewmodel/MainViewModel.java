@@ -1,6 +1,7 @@
 package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
+import android.net.Uri;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -10,6 +11,7 @@ import androidx.lifecycle.MediatorLiveData;
 import com.mowtiie.feedit.data.ArticleDao;
 import com.mowtiie.feedit.data.ArticleList;
 import com.mowtiie.feedit.data.FeedRepository;
+import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.FeedTags;
@@ -115,6 +117,14 @@ public class MainViewModel extends AndroidViewModel {
     /** True once, the first time it is asked; the caller then shows the notification prompt. */
     public boolean consumeNotificationPrompt() {
         return settings.consumeNotificationPrompt();
+    }
+
+    public void importOpml(Uri uri, RepositoryCallback<Integer> callback) {
+        repository.importOpml(uri, callback);
+    }
+
+    public void saveTag(Tag tag, RepositoryCallback<Long> callback) {
+        repository.saveTag(tag, callback);
     }
 
     public LiveData<Integer> getStarredCount() {

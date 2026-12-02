@@ -21,10 +21,6 @@
             android:parentActivityName=".ui.activities.MainActivity"
             android:exported="false" />
         <activity
-            android:name=".ui.activities.AboutActivity"
-            android:parentActivityName=".ui.activities.MainActivity"
-            android:exported="false" />
-        <activity
             android:name=".ui.activities.FeedArticlesActivity"
             android:exported="false"
             android:parentActivityName=".ui.activities.FeedManagementActivity" />
@@ -48,6 +44,12 @@
             android:name=".ui.activities.ArticleDetailActivity"
             android:exported="false"
             android:parentActivityName=".ui.activities.MainActivity" />
+        <activity
+            android:name=".ui.activities.NotificationOpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@style/Theme.FeedIt.Trampoline" />
         <activity
             android:name=".ui.activities.MainActivity"
             android:exported="true">

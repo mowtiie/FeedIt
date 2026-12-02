@@ -76,7 +76,7 @@ public class FeedNotificationSettingsActivity extends FeedItActivity implements 
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_feed_notifications, menu);
+        getMenuInflater().inflate(R.menu.menu_search_sort, menu);
         SearchView searchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
 
         assert searchView != null;

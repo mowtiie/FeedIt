@@ -1,6 +1,7 @@
 package com.mowtiie.feedit.data;
 
 import android.content.Context;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -28,6 +29,8 @@ public class FeedRepository {
     private final FeedDao feedDao;
     private final TagDao tagDao;
     private final ArticleDao articleDao;
+    private final OpmlBackup opmlBackup;
+    private final SettingsRepository settings;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -42,6 +45,8 @@ public class FeedRepository {
         this.feedDao = new FeedDao(dbHelper);
         this.tagDao = new TagDao(dbHelper);
         this.articleDao = new ArticleDao(dbHelper);
+        this.opmlBackup = new OpmlBackup(context, feedDao, tagDao);
+        this.settings = SettingsRepository.getInstance(context);
     }
 
     public static synchronized FeedRepository getInstance(Context context) {
@@ -215,6 +220,31 @@ public class FeedRepository {
                 mainHandler.post(() -> callback.onError(e));
             }
         }
+    }
+
+    /** Exports all feeds to the document; the callback gets the number of feeds written. */
+    public void exportOpml(Uri targetUri, RepositoryCallback<Integer> callback) {
+        executor.execute(() -> runCallback(() -> {
+            try {
+                return opmlBackup.exportTo(targetUri);
+            } catch (Exception e) {
+                throw new RuntimeException(e.getMessage(), e);
+            }
+        }, callback));
+    }
+
+    /** Imports feeds from the document; the callback gets the number of feeds added. */
+    public void importOpml(Uri sourceUri, RepositoryCallback<Integer> callback) {
+        executor.execute(() -> runCallback(() -> {
+            try {
+                return opmlBackup.importFrom(sourceUri, settings.getDefaultOpenMode());
+            } catch (Exception e) {
+                throw new RuntimeException(e.getMessage(), e);
+            }
+        }, callback, () -> {
+            feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
+            tags.postValue(tagDao.getAllTags());
+        }));
     }
 
     public void insertArticles(List<Article> newArticles, RepositoryCallback<Integer> callback) {
