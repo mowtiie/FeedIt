@@ -1,0 +1,6 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_fab_plus">
+    <target
+        android:name="rotator"
+        android:animation="@animator/fab_plus_to_close" />
+</animated-vector>

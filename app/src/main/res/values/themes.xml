@@ -62,4 +62,17 @@
     <style name="Widget.FeedIt.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextAppearance">@style/TextAppearance.FeedIt.ToolbarTitle</item>
     </style>
+
+    <style name="Theme.FeedIt.Trampoline">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- Buttons inside a connected M3 button group: tonal, with a distinct selected color. -->
+    <style name="Widget.FeedIt.Button.Connected" parent="Widget.Material3.Button.TonalButton">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.Button.Tonal</item>
+        <item name="android:checkable">true</item>
+    </style>
 </resources>

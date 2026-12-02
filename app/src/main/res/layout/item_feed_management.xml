@@ -1,88 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<!-- M3 list item. Swipe right reveals Delete, swipe left reveals Edit; a full swipe triggers it. -->
+<com.google.android.material.listitem.ListItemLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardUseCompatPadding="true"
-    android:layout_marginHorizontal="8dp"
-    android:clickable="true"
-    android:focusable="true"
-    app:cardElevation="0dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="1dp">
 
-    <LinearLayout
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:id="@+id/reveal_delete"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:primaryActionSwipeMode="direct">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_delete_feed"
+            style="@style/Widget.Material3.Button.IconButton.Filled.ListItemRevealLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/action_delete"
+            app:backgroundTint="?attr/colorErrorContainer"
+            app:icon="@drawable/ic_delete"
+            app:iconTint="?attr/colorOnErrorContainer" />
+
+    </com.google.android.material.listitem.ListItemRevealLayout>
+
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:id="@+id/reveal_edit"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        app:primaryActionSwipeMode="direct">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_edit_feed"
+            style="@style/Widget.Material3.Button.IconButton.Filled.Tonal.ListItemRevealLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/action_edit"
+            app:icon="@drawable/ic_edit" />
+
+    </com.google.android.material.listitem.ListItemRevealLayout>
+
+    <com.google.android.material.listitem.ListItemCardView
+        android:id="@+id/card_feed"
+        style="@style/Widget.Material3.ListItemCardView.Segmented"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:clickable="true"
+        android:focusable="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text_feed_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textStyle="bold"
-                android:textAppearance="?attr/textAppearanceTitleMedium" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text_feed_url"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="?attr/textAppearanceBodyMedium"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text_feed_error"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="?attr/colorError"
-                android:visibility="gone" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/chip_group_feed_tags"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" />
-
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="start"
-            android:orientation="horizontal"
-            android:paddingBottom="16dp"
-            android:paddingHorizontal="16dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_edit_feed"
+            <ImageView
+                style="@style/Widget.Material3.ImageView.ListItem.LeadingIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="9dp"
-                app:icon="@drawable/ic_edit"
-                android:text="@string/action_edit" />
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_rss_feed" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_delete_feed"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                app:icon="@drawable/ic_delete"
-                android:text="@string/action_delete" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/text_feed_title"
+                    style="@style/Widget.Material3.TextView.ListItem.LabelText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/text_feed_url"
+                    style="@style/Widget.Material3.TextView.ListItem.SupportingText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/text_feed_tags"
+                    style="@style/Widget.Material3.TextView.ListItem.SupportingText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:visibility="gone" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/text_feed_error"
+                    style="@style/Widget.Material3.TextView.ListItem.SupportingText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="?attr/colorError"
+                    android:visibility="gone" />
+
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+    </com.google.android.material.listitem.ListItemCardView>
+
+</com.google.android.material.listitem.ListItemLayout>

@@ -40,13 +40,14 @@
 
     </FrameLayout>
 
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add"
+        style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:contentDescription="@string/action_add"
-        app:srcCompat="@drawable/ic_add" />
+        android:text="@string/fab_new_tag"
+        app:icon="@drawable/ic_tag" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

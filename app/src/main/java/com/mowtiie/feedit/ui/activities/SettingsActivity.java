@@ -1,6 +1,7 @@
 package com.mowtiie.feedit.ui.activities;
 
 import android.content.Intent;
+import android.content.res.AssetManager;
 import android.os.Bundle;
 import android.view.MenuItem;
 import android.view.View;
@@ -12,18 +13,26 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.mowtiie.feedit.BuildConfig;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.databinding.ActivitySettingsBinding;
 import com.mowtiie.feedit.ui.viewmodel.SettingsViewModel;
 import com.mowtiie.feedit.util.BatteryOptimizationHelper;
+import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.InsetsUtil;
 import com.mowtiie.feedit.util.PrefsKeys;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 
 public class SettingsActivity extends FeedItActivity {
 
     private ActivitySettingsBinding binding;
     private SettingsViewModel viewModel;
+    private int easterEggCounter;
 
     private final ActivityResultLauncher<String[]> openOpmlLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
@@ -130,6 +139,44 @@ public class SettingsActivity extends FeedItActivity {
 
         binding.buttonImportOpml.setOnClickListener(v -> openOpmlLauncher.launch(new String[]{"*/*"}));
         binding.buttonExportOpml.setOnClickListener(v -> createOpmlLauncher.launch("feedit-subscriptions.opml"));
+
+        binding.textVersionValue.setText(BuildConfig.VERSION_NAME);
+        binding.rowVersion.setOnClickListener(v -> onVersionClicked());
+        binding.rowLicense.setOnClickListener(v -> showLicenseDialog());
+        binding.rowSourceCode.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_source_code)));
+        binding.rowSupport.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_support)));
+        binding.rowAuthor.setOnClickListener(v -> BrowserUtil.openUrl(this, getString(R.string.url_author)));
+    }
+
+    private void onVersionClicked() {
+        easterEggCounter++;
+        if (easterEggCounter == 7) {
+            Toast.makeText(this, R.string.app_easter_egg, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showLicenseDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.preferences_app_license)
+                .setMessage(readLicenseFromAssets())
+                .setPositiveButton(R.string.button_close, null)
+                .show();
+    }
+
+    private String readLicenseFromAssets() {
+        StringBuilder stringBuilder = new StringBuilder();
+        AssetManager assetManager = getAssets();
+
+        try (InputStream inputStream = assetManager.open("license.txt");
+             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                stringBuilder.append(line).append("\n");
+            }
+        } catch (IOException e) {
+            Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+        return stringBuilder.toString();
     }
 
     private void handleBatteryOptimizationClick() {
