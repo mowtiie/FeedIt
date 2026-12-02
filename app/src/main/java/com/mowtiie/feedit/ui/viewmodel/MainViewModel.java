@@ -1,7 +1,6 @@
 package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
-import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -11,6 +10,7 @@ import androidx.lifecycle.MediatorLiveData;
 import com.mowtiie.feedit.data.ArticleDao;
 import com.mowtiie.feedit.data.ArticleList;
 import com.mowtiie.feedit.data.FeedRepository;
+import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.FeedTags;
 import com.mowtiie.feedit.model.Tag;
@@ -30,7 +30,7 @@ public class MainViewModel extends AndroidViewModel {
 
     private final FeedRepository repository;
     private final ArticleList articleList;
-    private final SharedPreferences prefs;
+    private final SettingsRepository settings;
 
     private final MediatorLiveData<List<ArticleUiState>> articleUiStates = new MediatorLiveData<>();
 
@@ -50,11 +50,10 @@ public class MainViewModel extends AndroidViewModel {
         super(application);
         repository = FeedRepository.getInstance(application);
         articleList = repository.openArticleList();
-        prefs = application.getSharedPreferences(PrefsKeys.PREFS_NAME, Application.MODE_PRIVATE);
-        sortOrder = ArticleDao.SortOrder.valueOf(
-                prefs.getString(PrefsKeys.SORT_ORDER, ArticleDao.SortOrder.NEWEST.name()));
-        showRead = prefs.getBoolean(PrefsKeys.SHOW_READ, true);
-        showUnread = prefs.getBoolean(PrefsKeys.SHOW_UNREAD, true);
+        settings = SettingsRepository.getInstance(application);
+        sortOrder = settings.getSortOrder();
+        showRead = settings.isShowRead();
+        showUnread = settings.isShowUnread();
 
         articleUiStates.addSource(articleList.getArticles(), articles -> {
             latestArticles = articles;
@@ -105,6 +104,19 @@ public class MainViewModel extends AndroidViewModel {
         return repository.getUnreadCounts();
     }
 
+    public String getArticleLayoutStyle() {
+        return settings.getArticleLayoutStyle();
+    }
+
+    public boolean isStartupPageStarred() {
+        return PrefsKeys.STARTUP_PAGE_STARRED.equals(settings.getStartupPage());
+    }
+
+    /** True once, the first time it is asked; the caller then shows the notification prompt. */
+    public boolean consumeNotificationPrompt() {
+        return settings.consumeNotificationPrompt();
+    }
+
     public LiveData<Integer> getStarredCount() {
         return repository.getStarredCount();
     }
@@ -127,10 +139,7 @@ public class MainViewModel extends AndroidViewModel {
     public void setReadStateFilter(boolean showRead, boolean showUnread) {
         this.showRead = showRead;
         this.showUnread = showUnread;
-        prefs.edit()
-                .putBoolean(PrefsKeys.SHOW_READ, showRead)
-                .putBoolean(PrefsKeys.SHOW_UNREAD, showUnread)
-                .apply();
+        settings.setReadStateFilter(showRead, showUnread);
         refresh();
     }
 
@@ -145,7 +154,7 @@ public class MainViewModel extends AndroidViewModel {
 
     public void setSortOrder(ArticleDao.SortOrder order) {
         this.sortOrder = order;
-        prefs.edit().putString(PrefsKeys.SORT_ORDER, order.name()).apply();
+        settings.setSortOrder(order);
         refresh();
     }
 

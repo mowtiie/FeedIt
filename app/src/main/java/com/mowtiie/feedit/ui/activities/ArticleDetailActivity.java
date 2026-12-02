@@ -33,7 +33,6 @@ import com.mowtiie.feedit.util.ArticleNavigation;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.InsetsUtil;
-import com.mowtiie.feedit.util.PrefsKeys;
 import com.mowtiie.feedit.util.ReaderTextSize;
 
 import java.text.DateFormat;
@@ -110,9 +109,7 @@ public class ArticleDetailActivity extends FeedItActivity {
     }
 
     private void applyReaderTextSize() {
-        String size = getSharedPreferences(PrefsKeys.PREFS_NAME, MODE_PRIVATE)
-                .getString(PrefsKeys.READER_TEXT_SIZE, PrefsKeys.TEXT_SIZE_DEFAULT);
-        float scale = ReaderTextSize.scaleFor(size);
+        float scale = ReaderTextSize.scaleFor(viewModel.getReaderTextSize());
         if (scale != 1f) {
             binding.textContent.setTextSize(TypedValue.COMPLEX_UNIT_PX, binding.textContent.getTextSize() * scale);
         }

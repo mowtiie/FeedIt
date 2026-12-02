@@ -2,7 +2,7 @@ package com.mowtiie.feedit.sync;
 
 import android.content.Context;
 
-import com.mowtiie.feedit.util.PrefsKeys;
+import com.mowtiie.feedit.data.SettingsRepository;
 
 public final class RetentionPolicy {
 
@@ -13,8 +13,7 @@ public final class RetentionPolicy {
     }
 
     public static long getRetentionDays(Context context) {
-        return context.getSharedPreferences(PrefsKeys.PREFS_NAME, Context.MODE_PRIVATE)
-                .getLong(PrefsKeys.RETENTION_DAYS, PrefsKeys.DEFAULT_RETENTION_DAYS);
+        return SettingsRepository.getInstance(context).getRetentionDays();
     }
 
     /** Returns the oldest published time worth keeping, or null when articles are kept forever. */

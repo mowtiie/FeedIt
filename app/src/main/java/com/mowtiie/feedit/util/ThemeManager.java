@@ -3,13 +3,13 @@ package com.mowtiie.feedit.util;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.DynamicColorsOptions;
 import com.mowtiie.feedit.R;
+import com.mowtiie.feedit.data.SettingsRepository;
 
 public final class ThemeManager {
 
@@ -17,8 +17,7 @@ public final class ThemeManager {
     }
 
     public static void applyPersistedDarkMode(Context context) {
-        SharedPreferences prefs = context.getSharedPreferences(PrefsKeys.PREFS_NAME, Context.MODE_PRIVATE);
-        applyDarkMode(prefs.getString(PrefsKeys.DARK_MODE, "system"));
+        applyDarkMode(SettingsRepository.getInstance(context).getDarkMode());
     }
 
     public static void applyDarkMode(String mode) {
@@ -35,25 +34,20 @@ public final class ThemeManager {
 
     public static void setupDynamicColors(Application application) {
         DynamicColorsOptions options = new DynamicColorsOptions.Builder()
-                .setPrecondition((activity, theme) -> {
-                    SharedPreferences prefs =
-                            activity.getSharedPreferences(PrefsKeys.PREFS_NAME, Context.MODE_PRIVATE);
-                    return prefs.getBoolean(PrefsKeys.DYNAMIC_COLORS_ENABLED, false);
-                })
+                .setPrecondition((activity, theme) ->
+                        SettingsRepository.getInstance(activity).isDynamicColorsEnabled())
                 .build();
         DynamicColors.applyToActivitiesIfAvailable(application, options);
     }
 
     public static void applyDynamicColorsToActivityIfEnabled(Activity activity) {
-        SharedPreferences prefs = activity.getSharedPreferences(PrefsKeys.PREFS_NAME, Context.MODE_PRIVATE);
-        if (prefs.getBoolean(PrefsKeys.DYNAMIC_COLORS_ENABLED, false)) {
+        if (SettingsRepository.getInstance(activity).isDynamicColorsEnabled()) {
             DynamicColors.applyToActivityIfAvailable(activity);
         }
     }
 
     public static void applyPersistedContrast(Activity activity) {
-        SharedPreferences prefs = activity.getSharedPreferences(PrefsKeys.PREFS_NAME, Context.MODE_PRIVATE);
-        String contrast = prefs.getString(PrefsKeys.CONTRAST_LEVEL, PrefsKeys.CONTRAST_STANDARD);
+        String contrast = SettingsRepository.getInstance(activity).getContrastLevel();
         if (PrefsKeys.CONTRAST_MEDIUM.equals(contrast)) {
             activity.setTheme(R.style.Theme_FeedIt_MediumContrast);
         } else if (PrefsKeys.CONTRAST_HIGH.equals(contrast)) {
