@@ -64,6 +64,16 @@ public class FeedDaoTest {
                 + " notify_new INTEGER NOT NULL DEFAULT 0, open_mode INTEGER NOT NULL DEFAULT 0,"
                 + " created_at INTEGER NOT NULL)");
         v1.execSQL("INSERT INTO feeds (url, title, created_at) VALUES ('https://old.example/feed', 'Old', 5)");
+        // A real v1 install also has the articles table and its original indexes.
+        v1.execSQL("CREATE TABLE articles (id INTEGER PRIMARY KEY AUTOINCREMENT, feed_id INTEGER NOT NULL,"
+                + " guid TEXT, title TEXT, link TEXT, author TEXT, summary TEXT, content TEXT, image_url TEXT,"
+                + " published_at INTEGER, fetched_at INTEGER NOT NULL, is_read INTEGER NOT NULL DEFAULT 0,"
+                + " is_starred INTEGER NOT NULL DEFAULT 0,"
+                + " FOREIGN KEY (feed_id) REFERENCES feeds(id) ON DELETE CASCADE, UNIQUE (feed_id, guid))");
+        v1.execSQL("CREATE INDEX idx_articles_feed ON articles(feed_id)");
+        v1.execSQL("CREATE INDEX idx_articles_unread ON articles(is_read)");
+        v1.execSQL("CREATE INDEX idx_articles_published ON articles(published_at)");
+        v1.execSQL("INSERT INTO articles (feed_id, guid, title, fetched_at) VALUES (1, 'g1', 'Old article', 5)");
         v1.setVersion(1);
         v1.close();
 
@@ -74,5 +84,10 @@ public class FeedDaoTest {
         assertNull(migrated.getLastError());
         dao.setLastError(migrated.getId(), "boom");
         assertEquals("boom", dao.getFeedById(migrated.getId()).getLastError());
+
+        // The v3 index step ran against the old articles table without losing its rows.
+        ArticleDao articles = new ArticleDao(DatabaseHelper.getInstance(context));
+        assertEquals("Old article", articles.getArticles(null, null, true, true, false, null,
+                ArticleDao.SortOrder.NEWEST).get(0).getTitle());
     }
 }

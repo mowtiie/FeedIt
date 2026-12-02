@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "feedit.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     private static volatile DatabaseHelper instance;
 
@@ -68,14 +68,19 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "UNIQUE (feed_id, guid)" +
                     ")";
 
-    private static final String CREATE_ARTICLES_FEED_INDEX =
-            "CREATE INDEX idx_articles_feed ON articles(feed_id)";
-
-    private static final String CREATE_ARTICLES_UNREAD_INDEX =
-            "CREATE INDEX idx_articles_unread ON articles(is_read)";
-
-    private static final String CREATE_ARTICLES_PUBLISHED_INDEX =
-            "CREATE INDEX idx_articles_published ON articles(published_at)";
+    /**
+     * Indexes shaped like the article list queries (all of them sort by published_at):
+     * one feed's list, the read/unread filter and "unread first" sort, the per-feed unread
+     * counts (partial, so it only holds unread rows), and the starred list and count (partial).
+     * idx_articles_published, from v1, still serves the unfiltered list and retention pruning.
+     */
+    private static final String[] ARTICLE_INDEXES = {
+            "CREATE INDEX IF NOT EXISTS idx_articles_published ON articles(published_at)",
+            "CREATE INDEX IF NOT EXISTS idx_articles_feed_published ON articles(feed_id, published_at DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_articles_read_published ON articles(is_read, published_at DESC)",
+            "CREATE INDEX IF NOT EXISTS idx_articles_unread_feed ON articles(feed_id) WHERE is_read = 0",
+            "CREATE INDEX IF NOT EXISTS idx_articles_starred_published ON articles(published_at DESC) WHERE is_starred = 1"
+    };
 
     private DatabaseHelper(Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
@@ -101,15 +106,25 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(CREATE_FEED_TAGS);
         db.execSQL(CREATE_FEED_TAGS_INDEX);
         db.execSQL(CREATE_ARTICLES);
-        db.execSQL(CREATE_ARTICLES_FEED_INDEX);
-        db.execSQL(CREATE_ARTICLES_UNREAD_INDEX);
-        db.execSQL(CREATE_ARTICLES_PUBLISHED_INDEX);
+        createArticleIndexes(db);
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
             db.execSQL("ALTER TABLE feeds ADD COLUMN last_error TEXT");
+        }
+        if (oldVersion < 3) {
+            // The single-column feed and is_read indexes are now prefixes of the composite ones.
+            db.execSQL("DROP INDEX IF EXISTS idx_articles_feed");
+            db.execSQL("DROP INDEX IF EXISTS idx_articles_unread");
+            createArticleIndexes(db);
+        }
+    }
+
+    private static void createArticleIndexes(SQLiteDatabase db) {
+        for (String statement : ARTICLE_INDEXES) {
+            db.execSQL(statement);
         }
     }
 }
