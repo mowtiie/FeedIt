@@ -6,34 +6,17 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/app_bar_layout"
-        android:fitsSystemWindows="true"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            style="@style/Widget.FeedIt.Toolbar"
-            app:titleTextColor="?attr/colorOnSurface"
-            android:title="@string/title_manage_tags" />
-    </com.google.android.material.appbar.AppBarLayout>
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:background="?attr/colorSurface">
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_tags"
+            android:id="@+id/recycler_feeds"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingVertical="8dp"
-            tools:listitem="@layout/item_tag_management" />
+            android:paddingVertical="8dp"/>
 
         <include
             android:id="@+id/empty_state"
@@ -48,7 +31,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:text="@string/fab_new_tag"
-        app:icon="@drawable/ic_tag" />
+        android:text="@string/fab_new_feed"
+        app:icon="@drawable/ic_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
