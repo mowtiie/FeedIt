@@ -33,6 +33,8 @@ public class SyncWorker extends Worker {
 
     public static final String KEY_FEED_ID = "feed_id";
     public static final String KEY_FAILED_COUNT = "failed_count";
+    /** All-feeds runs skip feeds fetched less than this many seconds ago. Absent or 0 means fetch everything. */
+    public static final String KEY_MIN_FEED_AGE_SECONDS = "min_feed_age_seconds";
 
     private static final int OUTCOME_NOT_MODIFIED = -2;
     private static final int OUTCOME_FETCH_FAILED = -1;
@@ -41,6 +43,25 @@ public class SyncWorker extends Worker {
 
     public SyncWorker(@NonNull Context context, @NonNull WorkerParameters params) {
         super(context, params);
+    }
+
+    /**
+     * Drops feeds that were fetched less than {@code minAgeMillis} ago. Feeds that have never been
+     * fetched, or whose last attempt failed (a failure doesn't update last_fetched), always stay.
+     */
+    static List<Feed> selectDueFeeds(List<Feed> feeds, long now, long minAgeMillis) {
+        if (minAgeMillis <= 0L) {
+            return feeds;
+        }
+        List<Feed> due = new ArrayList<>(feeds.size());
+        for (Feed feed : feeds) {
+            Long lastFetched = feed.getLastFetched();
+            boolean fresh = lastFetched != null && feed.getLastError() == null && now - lastFetched < minAgeMillis;
+            if (!fresh) {
+                due.add(feed);
+            }
+        }
+        return due;
     }
 
     private static final class FeedOutcome {
@@ -72,7 +93,8 @@ public class SyncWorker extends Worker {
             Feed single = feedDao.getFeedById(scopedFeedId);
             feeds = single != null ? Collections.singletonList(single) : new ArrayList<>();
         } else {
-            feeds = feedDao.getAllFeeds();
+            feeds = selectDueFeeds(feedDao.getAllFeeds(), System.currentTimeMillis(),
+                    getInputData().getLong(KEY_MIN_FEED_AGE_SECONDS, 0L) * 1000L);
         }
         if (feeds.isEmpty()) {
             SyncLog.d("=== sync run START — no feeds, nothing to do ===");
