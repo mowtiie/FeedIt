@@ -13,8 +13,11 @@ import com.mowtiie.feedit.model.FeedTags;
 import com.mowtiie.feedit.model.Tag;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -28,7 +31,7 @@ public class FeedRepository {
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private final MutableLiveData<List<Article>> articles = new MutableLiveData<>();
+    private final Set<ArticleList> openArticleLists = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final MutableLiveData<List<FeedTags>> feedsWithTags = new MutableLiveData<>();
     private final MutableLiveData<List<Tag>> tags = new MutableLiveData<>();
     private final MutableLiveData<Map<Long, Integer>> unreadCounts = new MutableLiveData<>();
@@ -48,17 +51,46 @@ public class FeedRepository {
         return instance;
     }
 
-    public LiveData<List<Article>> getArticles() {
-        return articles;
+    public ArticleList openArticleList() {
+        ArticleList list = new ArticleList(this);
+        openArticleLists.add(list);
+        return list;
     }
 
-    public void loadArticles(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery, ArticleDao.SortOrder sortOrder) {
+    void closeArticleList(ArticleList list) {
+        openArticleLists.remove(list);
+    }
+
+    void reloadArticleList(ArticleList list) {
         executor.execute(() -> {
-            List<Article> result = articleDao.getArticles(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, sortOrder);
-            articles.postValue(result);
-            unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
-            starredCount.postValue(articleDao.getStarredCount());
+            reloadOnBackground(list);
+            postCounts();
         });
+    }
+
+    /** Call after code outside the repository (SyncWorker) wrote to the database. Safe from any thread. */
+    public void onExternalDataChanged() {
+        executor.execute(() -> {
+            for (ArticleList list : openArticleLists) {
+                reloadOnBackground(list);
+            }
+            feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
+            postCounts();
+        });
+    }
+
+    private void reloadOnBackground(ArticleList list) {
+        ArticleList.Query q = list.getQuery();
+        if (q == null || !openArticleLists.contains(list)) {
+            return;
+        }
+        list.post(articleDao.getArticles(q.feedId, q.tagId, q.showRead, q.showUnread,
+                q.starredOnly, q.searchQuery, q.sortOrder));
+    }
+
+    private void postCounts() {
+        unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
+        starredCount.postValue(articleDao.getStarredCount());
     }
 
     public LiveData<Map<Long, Integer>> getUnreadCounts() {
@@ -70,10 +102,7 @@ public class FeedRepository {
     }
 
     public void loadUnreadCounts() {
-        executor.execute(() -> {
-            unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
-            starredCount.postValue(articleDao.getStarredCount());
-        });
+        executor.execute(this::postCounts);
     }
 
     public void setArticleRead(long articleId, boolean read) {

@@ -11,6 +11,7 @@ import android.content.Context;
 import com.mowtiie.feedit.data.ArticleDao;
 import com.mowtiie.feedit.data.DatabaseHelper;
 import com.mowtiie.feedit.data.FeedDao;
+import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.net.FeedFetcher;
@@ -122,6 +123,7 @@ public class SyncWorker extends Worker {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             SyncLog.w("sync interrupted — requesting retry");
+            FeedRepository.getInstance(getApplicationContext()).onExternalDataChanged();
             return Result.retry();
         } finally {
             pool.shutdownNow();
@@ -133,6 +135,8 @@ public class SyncWorker extends Worker {
                 SyncLog.d("pruned " + pruned + " articles older than the retention window");
             }
         }
+
+        FeedRepository.getInstance(getApplicationContext()).onExternalDataChanged();
 
         if (!notifyResults.isEmpty()) {
             NotificationHelper.notifyNewArticles(getApplicationContext(), notifyResults);
