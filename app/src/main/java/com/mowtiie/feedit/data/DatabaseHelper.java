@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "feedit.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     private static volatile DatabaseHelper instance;
 
@@ -72,10 +72,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
      * Indexes shaped like the article list queries (all of them sort by published_at):
      * one feed's list, the read/unread filter and "unread first" sort, the per-feed unread
      * counts (partial, so it only holds unread rows), and the starred list and count (partial).
-     * idx_articles_published, from v1, still serves the unfiltered list and retention pruning.
+     * idx_articles_published_desc serves the unfiltered list and retention pruning. The ORDER BY
+     * clauses in ArticleDao.orderByClause are written to ride on these indexes without a sort.
      */
     private static final String[] ARTICLE_INDEXES = {
-            "CREATE INDEX IF NOT EXISTS idx_articles_published ON articles(published_at)",
+            "CREATE INDEX IF NOT EXISTS idx_articles_published_desc ON articles(published_at DESC)",
             "CREATE INDEX IF NOT EXISTS idx_articles_feed_published ON articles(feed_id, published_at DESC)",
             "CREATE INDEX IF NOT EXISTS idx_articles_read_published ON articles(is_read, published_at DESC)",
             "CREATE INDEX IF NOT EXISTS idx_articles_unread_feed ON articles(feed_id) WHERE is_read = 0",
@@ -84,6 +85,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     private DatabaseHelper(Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
+        // Readers (the list) no longer wait for writers (a sync inserting articles on four threads).
+        setWriteAheadLoggingEnabled(true);
     }
 
     public static synchronized DatabaseHelper getInstance(Context context) {
@@ -118,6 +121,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             // The single-column feed and is_read indexes are now prefixes of the composite ones.
             db.execSQL("DROP INDEX IF EXISTS idx_articles_feed");
             db.execSQL("DROP INDEX IF EXISTS idx_articles_unread");
+            createArticleIndexes(db);
+        }
+        if (oldVersion < 4) {
+            // Replaced by the descending twin, so newest-first can walk it forward.
+            db.execSQL("DROP INDEX IF EXISTS idx_articles_published");
             createArticleIndexes(db);
         }
     }
