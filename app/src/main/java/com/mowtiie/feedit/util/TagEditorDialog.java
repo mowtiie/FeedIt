@@ -1,6 +1,7 @@
 package com.mowtiie.feedit.util;
 
-import android.app.Activity;
+import android.content.Context;
+import android.view.LayoutInflater;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mowtiie.feedit.R;
@@ -9,21 +10,21 @@ import com.mowtiie.feedit.model.Tag;
 
 import java.util.function.Consumer;
 
-/** Create/edit tag dialog shared by Main and Tag management. */
+/** Create/edit tag dialog shared by the article list and Tag management. */
 public final class TagEditorDialog {
 
     private TagEditorDialog() {
     }
 
     /** Pass a null {@code existingTag} to create one. {@code onSave} gets the tag to persist. */
-    public static void show(Activity activity, Tag existingTag, Consumer<Tag> onSave) {
-        DialogTagEditorBinding dialogBinding = DialogTagEditorBinding.inflate(activity.getLayoutInflater());
+    public static void show(Context context, Tag existingTag, Consumer<Tag> onSave) {
+        DialogTagEditorBinding dialogBinding = DialogTagEditorBinding.inflate(LayoutInflater.from(context));
 
         if (existingTag != null) {
             dialogBinding.editTagName.setText(existingTag.getName());
         }
 
-        new MaterialAlertDialogBuilder(activity)
+        new MaterialAlertDialogBuilder(context)
                 .setTitle(existingTag == null ? R.string.dialog_create_tag_title : R.string.dialog_edit_tag_title)
                 .setView(dialogBinding.getRoot())
                 .setPositiveButton(R.string.action_save, (dialog, which) -> {
