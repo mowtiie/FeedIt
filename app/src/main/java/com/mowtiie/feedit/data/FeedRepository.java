@@ -87,8 +87,8 @@ public class FeedRepository {
         if (q == null || !openArticleLists.contains(list)) {
             return;
         }
-        list.post(articleDao.getArticles(q.feedId, q.tagId, q.showRead, q.showUnread,
-                q.starredOnly, q.searchQuery, q.sortOrder));
+        list.post(articleDao.getPage(q.feedId, q.tagId, q.showRead, q.showUnread,
+                q.starredOnly, q.searchQuery, q.sortOrder, list.getLimit()));
     }
 
     private void postCounts() {
@@ -127,6 +127,13 @@ public class FeedRepository {
             articleDao.setReadForIds(articleIds, read);
             unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
         });
+    }
+
+    /** Ids of every unread article the given view matches, loaded or not (for "mark all read"). */
+    public void getUnreadArticleIds(Long feedId, Long tagId, boolean showRead, boolean showUnread,
+                                    boolean starredOnly, String searchQuery, RepositoryCallback<List<Long>> callback) {
+        executor.execute(() -> runCallback(() -> articleDao.getUnreadArticleIds(
+                feedId, tagId, showRead, showUnread, starredOnly, searchQuery), callback));
     }
 
     public void getArticleById(long articleId, RepositoryCallback<Article> callback) {

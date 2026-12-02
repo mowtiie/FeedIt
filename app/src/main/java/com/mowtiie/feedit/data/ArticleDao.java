@@ -129,11 +129,88 @@ public class ArticleDao {
         }
     }
 
+    /** Every article matching the query; the list screens use {@link #getPage} instead. */
     public List<Article> getArticles(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery, ArticleDao.SortOrder sortOrder) {
+        return getArticles(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, sortOrder, Integer.MAX_VALUE);
+    }
+
+    /** The first {@code limit} articles matching the query, in {@code sortOrder}. */
+    public List<Article> getArticles(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery, ArticleDao.SortOrder sortOrder, int limit) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Article> articles = new ArrayList<>();
 
-        StringBuilder sql = new StringBuilder("SELECT " + LIST_COLUMNS + " FROM articles a ");
+        Filter filter = filter(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, false);
+        StringBuilder sql = new StringBuilder("SELECT " + LIST_COLUMNS + " FROM articles a ")
+                .append(filter.sql)
+                .append("ORDER BY ").append(orderByClause(sortOrder));
+        if (limit != Integer.MAX_VALUE) {
+            sql.append(" LIMIT ").append(limit);
+        }
+
+        try (Cursor cursor = db.rawQuery(sql.toString(), filter.args)) {
+            while (cursor.moveToNext()) {
+                articles.add(cursorToListArticle(cursor));
+            }
+        }
+        return articles;
+    }
+
+    /**
+     * A page of the query: the first {@code limit} rows, whether more exist, and whether anything
+     * matching is unread (looking past the page only when the page itself has no unread article).
+     */
+    public ArticlePage getPage(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery, ArticleDao.SortOrder sortOrder, int limit) {
+        List<Article> rows = getArticles(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, sortOrder, limit + 1);
+        boolean hasMore = rows.size() > limit;
+        List<Article> articles = hasMore ? new ArrayList<>(rows.subList(0, limit)) : rows;
+
+        boolean hasUnread = false;
+        for (Article article : articles) {
+            if (!article.isRead()) {
+                hasUnread = true;
+                break;
+            }
+        }
+        if (!hasUnread && hasMore) {
+            hasUnread = hasUnread(feedId, tagId, showRead, showUnread, starredOnly, searchQuery);
+        }
+        return new ArticlePage(articles, hasMore, hasUnread);
+    }
+
+    /** Ids of every unread article the query matches, including rows beyond the loaded page. */
+    public List<Long> getUnreadArticleIds(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        Filter filter = filter(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, true);
+        List<Long> ids = new ArrayList<>();
+        try (Cursor cursor = db.rawQuery("SELECT a.id FROM articles a " + filter.sql, filter.args)) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getLong(0));
+            }
+        }
+        return ids;
+    }
+
+    private boolean hasUnread(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery) {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        Filter filter = filter(feedId, tagId, showRead, showUnread, starredOnly, searchQuery, true);
+        try (Cursor cursor = db.rawQuery("SELECT 1 FROM articles a " + filter.sql + "LIMIT 1", filter.args)) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    /** The JOIN/WHERE part shared by the list, id and unread queries. */
+    private static final class Filter {
+        final String sql;
+        final String[] args;
+
+        Filter(String sql, String[] args) {
+            this.sql = sql;
+            this.args = args;
+        }
+    }
+
+    private static Filter filter(Long feedId, Long tagId, boolean showRead, boolean showUnread, boolean starredOnly, String searchQuery, boolean unreadOnly) {
+        StringBuilder sql = new StringBuilder();
         List<String> args = new ArrayList<>();
 
         if (tagId != null) {
@@ -154,6 +231,9 @@ public class ArticleDao {
         if (showRead != showUnread) {
             conditions.add(showRead ? "a.is_read = 1" : "a.is_read = 0");
         }
+        if (unreadOnly) {
+            conditions.add("a.is_read = 0");
+        }
 
         if (starredOnly) {
             conditions.add("a.is_starred = 1");
@@ -170,28 +250,25 @@ public class ArticleDao {
         if (!conditions.isEmpty()) {
             sql.append("WHERE ").append(String.join(" AND ", conditions)).append(" ");
         }
-
-        sql.append("ORDER BY ").append(orderByClause(sortOrder));
-
-        try (Cursor cursor = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
-            while (cursor.moveToNext()) {
-                articles.add(cursorToListArticle(cursor));
-            }
-        }
-        return articles;
+        return new Filter(sql.toString(), args.toArray(new String[0]));
     }
 
-    private String orderByClause(SortOrder sortOrder) {
+    /**
+     * The id tie-break makes the order total, so a longer LIMIT always starts with the same rows,
+     * and its direction matches the index it rides on (published_at DESC with rowid ascending, so
+     * newest-first pairs with id ASC and oldest-first with id DESC) to avoid a temporary sort.
+     */
+    static String orderByClause(SortOrder sortOrder) {
         switch (sortOrder) {
             case OLDEST:
-                return "a.published_at ASC";
+                return "a.published_at ASC, a.id DESC";
             case UNREAD_FIRST:
-                return "a.is_read ASC, a.published_at DESC";
+                return "a.is_read ASC, a.published_at DESC, a.id ASC";
             case BY_FEED:
-                return "a.feed_id ASC, a.published_at DESC";
+                return "a.feed_id ASC, a.published_at DESC, a.id ASC";
             case NEWEST:
             default:
-                return "a.published_at DESC";
+                return "a.published_at DESC, a.id ASC";
         }
     }
 
