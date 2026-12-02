@@ -67,10 +67,8 @@ public class FeedRepository {
     }
 
     void reloadArticleList(ArticleList list) {
-        executor.execute(() -> {
-            reloadOnBackground(list);
-            postCounts();
-        });
+        // Counts only change when articles are written, and every write path posts them itself.
+        executor.execute(() -> reloadOnBackground(list));
     }
 
     /** Call after code outside the repository (SyncWorker) wrote to the database. Safe from any thread. */
@@ -169,7 +167,11 @@ public class FeedRepository {
         executor.execute(() -> runCallback(() -> {
             feedDao.deleteFeed(feedId);
             return null;
-        }, callback, this::loadFeedsWithTags));
+        }, callback, () -> {
+            // The feed's articles went with it, so the drawer counts change too.
+            feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
+            postCounts();
+        }));
     }
 
     public LiveData<List<Tag>> getTags() {
@@ -248,6 +250,6 @@ public class FeedRepository {
     }
 
     public void insertArticles(List<Article> newArticles, RepositoryCallback<Integer> callback) {
-        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback));
+        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback, this::postCounts));
     }
 }
