@@ -101,8 +101,9 @@
     <!-- Add / Edit Feed -->
     <string name="title_add_feed">Add Feed</string>
     <string name="title_edit_feed">Edit Feed</string>
-    <string name="hint_feed_url">Feed URL or website</string>
-    <string name="hint_feed_title">Title (auto-filled)</string>
+    <string name="hint_feed_url">URL</string>
+    <string name="helper_feed_url">Feed or website</string>
+    <string name="hint_feed_title">Title</string>
     <string name="label_tags">Tags</string>
     <string name="action_add_tag">+ Add tag</string>
     <string name="label_notify_title">Notify me of new articles</string>
@@ -122,8 +123,8 @@
     <string name="action_edit">Edit</string>
 
     <!-- Feed / Tag management -->
-    <string name="title_manage_feeds">Manage Feeds</string>
-    <string name="title_manage_tags">Manage Tags</string>
+    <string name="title_manage_feeds">Feeds</string>
+    <string name="title_manage_tags">Tags</string>
     <string name="action_add">Add</string>
     <string name="empty_state_no_feeds_kaomoji">(｡･ω･｡)</string>
     <string name="empty_state_no_feeds">No feeds yet.</string>
@@ -208,9 +209,10 @@
     <string name="option_dark_system">Auto</string>
     <string name="option_dark_light">Light</string>
     <string name="option_dark_dark">Dark</string>
-    <string name="label_feeds_backup">Backup</string>
+    <string name="label_feeds_backup">Opml Backup</string>
+    <string name="action_import">Import</string>
+    <string name="action_export">Export</string>
     <string name="action_import_opml">Import OPML</string>
-    <string name="action_export_opml">Export OPML</string>
 
     <!-- Empty states -->
     <string name="empty_state_no_results_kaomoji">(・_・;)</string>
@@ -231,4 +233,13 @@
     <string name="toast_crash_copy_success">Crash report copied to clipboard</string>
     <string name="toast_crash_save_success">Crash report saved</string>
     <string name="toast_crash_save_failure">Couldn\'t save the crash report</string>
+    <string name="fab_menu_feed">Feed</string>
+    <string name="fab_menu_tag">Tag</string>
+    <string name="content_desc_close_menu">Close menu</string>
+    <string name="fab_new">New</string>
+    <string name="fab_new_feed">New feed</string>
+    <string name="fab_new_tag">New tag</string>
+    <string name="hint_search_tags">Search tags</string>
+    <string name="empty_state_no_matching_tags">No matching tags</string>
+    <string name="sort_recently_added">Recently added</string>
 </resources>

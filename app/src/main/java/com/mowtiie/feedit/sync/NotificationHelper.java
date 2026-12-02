@@ -14,6 +14,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.mowtiie.feedit.R;
+import com.mowtiie.feedit.ui.activities.NotificationOpenActivity;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.data.SettingsRepository;
 
@@ -80,13 +81,11 @@ public final class NotificationHelper {
                 context, markReadRequestCode, markReadIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        Intent openIntent = new Intent(context, NotificationActionReceiver.class);
-        openIntent.setAction(NotificationActionReceiver.ACTION_OPEN);
-        openIntent.putExtra(NotificationActionReceiver.EXTRA_ARTICLE_ID, article.getId());
-        openIntent.putExtra(NotificationActionReceiver.EXTRA_ARTICLE_LINK, article.getLink());
-        openIntent.putExtra(NotificationActionReceiver.EXTRA_OPEN_MODE, result.getOpenMode());
-        openIntent.putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, articleIdInt);
-        PendingIntent openPendingIntent = PendingIntent.getBroadcast(context, openRequestCode, openIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent openIntent = NotificationOpenActivity.newIntent(
+                context, article.getId(), article.getLink(), result.getOpenMode(), articleIdInt);
+        PendingIntent openPendingIntent = PendingIntent.getActivity(
+                context, openRequestCode, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         String title = result.getFeedTitle() != null ? result.getFeedTitle() : context.getString(R.string.app_name);
 

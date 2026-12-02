@@ -25,7 +25,9 @@ import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -33,6 +35,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.crash.CrashReporter;
 import com.mowtiie.feedit.data.ArticleDao;
+import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.databinding.ActivityMainBinding;
 import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.model.FeedTags;
@@ -45,9 +48,12 @@ import com.mowtiie.feedit.ui.viewmodel.MainViewModel;
 import com.mowtiie.feedit.util.ArticleActionsBottomSheet;
 import com.mowtiie.feedit.util.ArticleSwipeCallback;
 import com.mowtiie.feedit.util.BrowserUtil;
+import com.mowtiie.feedit.util.FabMenuController;
 import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.InsetsUtil;
+import com.mowtiie.feedit.util.TagEditorDialog;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +67,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
     private MainViewModel viewModel;
     private ArticleAdapter adapter;
     private ActionBarDrawerToggle drawerToggle;
+    private FabMenuController fabMenu;
     private SearchView searchView;
     private boolean skipNextResumeRefresh = true;
 
@@ -79,13 +86,18 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
 
     private boolean crashDialogShown;
 
-    private boolean isOnAllScope = true;
-
     private boolean manualSyncWasRunning;
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
+
+    private final ActivityResultLauncher<String[]> importOpmlLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    importOpml(uri);
+                }
+            });
 
     private final ActivityResultLauncher<Intent> saveCrashLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -108,7 +120,8 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.recyclerArticles);
+        InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.recyclerArticles, (int) (88 * getResources().getDisplayMetrics().density));
+        InsetsUtil.applyFabInsets(binding.fabMenuContainer);
 
         viewModel = new ViewModelProvider(this).get(MainViewModel.class);
 
@@ -116,7 +129,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         setupDrawer();
         setupBackNavigation();
         setupRecyclerView();
-        setupFilterChips();
+        setupAddFab();
         setupSwipeRefresh();
         observeViewModel();
 
@@ -124,6 +137,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         if (openFeedId != -1L) {
             viewModel.selectFeed(openFeedId);
             selectedNavId = FEED_ITEM_BASE + (int) openFeedId;
+            syncAddFab();
         } else {
             applyStartupPage();
         }
@@ -139,7 +153,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         super.onResume();
         String layoutStyle = viewModel.getArticleLayoutStyle();
         adapter.setLayoutStyle(layoutStyle);
-        syncFilterChips();
+        syncAddFab();
         if (skipNextResumeRefresh) {
             // onCreate already selected a scope, which loaded the list.
             skipNextResumeRefresh = false;
@@ -153,16 +167,14 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
             viewModel.selectStarred();
             setTitle(R.string.nav_starred);
             selectedNavId = R.id.nav_starred;
-            isOnAllScope = false;
         } else {
             viewModel.selectAll();
             setTitle(R.string.app_name);
             selectedNavId = R.id.nav_all;
-            isOnAllScope = true;
         }
 
         binding.navView.setCheckedItem(selectedNavId);
-        syncFilterChips();
+        syncAddFab();
     }
 
     private void maybePromptForNotifications() {
@@ -198,7 +210,9 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                if (fabMenu.isExpanded()) {
+                    fabMenu.collapse();
+                } else if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     binding.drawerLayout.closeDrawer(GravityCompat.START);
                 } else {
                     setEnabled(false);
@@ -223,24 +237,18 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
             startActivity(new Intent(this, SettingsActivity.class));
             binding.drawerLayout.closeDrawer(GravityCompat.START);
             return true;
-        } else if (id == R.id.nav_about) {
-            startActivity(new Intent(this, AboutActivity.class));
-            binding.drawerLayout.closeDrawer(GravityCompat.START);
-            return true;
         }
 
         if (id == R.id.nav_all) {
             viewModel.selectAll();
             setTitle(R.string.app_name);
-            isOnAllScope = true;
         } else if (id == R.id.nav_starred) {
             viewModel.selectStarred();
             setTitle(R.string.nav_starred);
-            isOnAllScope = false;
         }
         selectedNavId = id;
         updateSearchHint();
-        syncFilterChips();
+        syncAddFab();
         invalidateOptionsMenu();
 
         binding.drawerLayout.closeDrawer(GravityCompat.START);
@@ -251,6 +259,16 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         adapter = new ArticleAdapter(this);
         binding.recyclerArticles.setLayoutManager(new LinearLayoutManager(this));
         binding.recyclerArticles.setAdapter(adapter);
+        binding.recyclerArticles.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0) {
+                    fabMenu.setScrollShrunk(true);
+                } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
+                    fabMenu.setScrollShrunk(false);
+                }
+            }
+        });
         ArticleSwipeCallback.attach(binding.recyclerArticles, adapter, new ArticleSwipeCallback.Actions() {
             @Override
             public void onSwipeToggleRead(ArticleUiState item) {
@@ -268,7 +286,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         binding.emptyState.buttonEmptyAddFeed.setOnClickListener(v ->
                 startActivity(new Intent(this, AddEditFeedActivity.class)));
         binding.emptyState.buttonEmptyImport.setOnClickListener(v ->
-                startActivity(new Intent(this, SettingsActivity.class)));
+                importOpmlLauncher.launch(new String[]{"*/*"}));
 
         binding.swipeRefresh.setOnRefreshListener(() -> {
             SyncLog.d("manual refresh triggered by pull-to-refresh");
@@ -321,6 +339,7 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         viewModel.getArticleUiStates().observe(this, items -> {
             adapter.submitList(items);
             updateEmptyState(items);
+            syncMarkAllReadFab();
         });
         viewModel.getFeeds().observe(this, feeds -> {
             drawerFeeds = feeds;
@@ -487,6 +506,14 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
 
     @Override
     public boolean onPrepareOptionsMenu(Menu menu) {
+        MenuItem readItem = menu.findItem(R.id.filter_show_read);
+        if (readItem != null) {
+            readItem.setChecked(viewModel.isShowRead());
+        }
+        MenuItem unreadItem = menu.findItem(R.id.filter_show_unread);
+        if (unreadItem != null) {
+            unreadItem.setChecked(viewModel.isShowUnread());
+        }
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -499,11 +526,26 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
         if (id == R.id.action_sort) {
             showSortDialog();
             return true;
-        } else if (id == R.id.action_mark_all_read) {
-            showMarkedReadSnackbar(viewModel.markAllRead());
-            return true;
+        } else if (id == R.id.filter_show_read || id == R.id.filter_show_unread) {
+            return handleReadStateFilterClick(item);
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /** Toggles one read-state filter item, keeping at least one of the two checked. */
+    private boolean handleReadStateFilterClick(MenuItem item) {
+        boolean newChecked = !item.isChecked();
+        boolean otherChecked = item.getItemId() == R.id.filter_show_unread
+                ? viewModel.isShowRead() : viewModel.isShowUnread();
+        if (!newChecked && !otherChecked) {
+            return true;
+        }
+
+        item.setChecked(newChecked);
+        boolean showRead = item.getItemId() == R.id.filter_show_read ? newChecked : viewModel.isShowRead();
+        boolean showUnread = item.getItemId() == R.id.filter_show_unread ? newChecked : viewModel.isShowUnread();
+        viewModel.setReadStateFilter(showRead, showUnread);
+        return true;
     }
 
     private void showMarkedReadSnackbar(List<Long> markedIds) {
@@ -517,26 +559,80 @@ public class MainActivity extends FeedItActivity implements ArticleAdapter.Liste
                 .show();
     }
 
-    private void setupFilterChips() {
-        binding.chipFilterUnread.setOnClickListener(v -> onFilterChipClicked(binding.chipFilterUnread));
-        binding.chipFilterRead.setOnClickListener(v -> onFilterChipClicked(binding.chipFilterRead));
-        syncFilterChips();
+    private void setupAddFab() {
+        fabMenu = new FabMenuController(binding.fabAdd, binding.fabScrim,
+                Arrays.asList(binding.fabMenuFeed, binding.fabMenuTag));
+        binding.fabMenuFeed.setOnClickListener(v -> {
+            fabMenu.collapse();
+            startActivity(new Intent(this, AddEditFeedActivity.class));
+        });
+        binding.fabMenuTag.setOnClickListener(v -> {
+            fabMenu.collapse();
+            showAddTagDialog();
+        });
+        fabMenu.setOnExpandedChangedListener(this::syncMarkAllReadFab);
+        binding.fabMarkAllRead.setOnClickListener(v -> showMarkedReadSnackbar(viewModel.markAllRead()));
     }
 
-    private void onFilterChipClicked(com.google.android.material.chip.Chip clicked) {
-        boolean showRead = binding.chipFilterRead.isChecked();
-        boolean showUnread = binding.chipFilterUnread.isChecked();
-        if (!showRead && !showUnread) {
-            clicked.setChecked(true);
-            return;
+    /** The add menu appears in the All and Starred scopes, not in a single feed's scope. */
+    private void syncAddFab() {
+        fabMenu.setShown(selectedNavId == R.id.nav_all || selectedNavId == R.id.nav_starred);
+    }
+
+    /** Mark-all-read sits above the add button and only shows while something visible is unread. */
+    private void syncMarkAllReadFab() {
+        boolean anyUnread = false;
+        for (ArticleUiState item : adapter.getCurrentList()) {
+            if (!item.getArticle().isRead()) {
+                anyUnread = true;
+                break;
+            }
         }
-        viewModel.setReadStateFilter(showRead, showUnread);
+        if (anyUnread && !fabMenu.isExpanded()) {
+            binding.fabMarkAllRead.show();
+        } else {
+            binding.fabMarkAllRead.hide();
+        }
     }
 
-    private void syncFilterChips() {
-        binding.filterChipScroll.setVisibility(isOnAllScope ? View.VISIBLE : View.GONE);
-        binding.chipFilterRead.setChecked(viewModel.isShowRead());
-        binding.chipFilterUnread.setChecked(viewModel.isShowUnread());
+    private void importOpml(Uri uri) {
+        viewModel.importOpml(uri, new RepositoryCallback<Integer>() {
+            @Override
+            public void onComplete(Integer count) {
+                Snackbar.make(binding.getRoot(),
+                        getResources().getQuantityString(R.plurals.opml_imported, count, count),
+                        Snackbar.LENGTH_LONG).show();
+                if (count > 0) {
+                    manualSyncWasRunning = true;
+                    binding.swipeRefresh.setRefreshing(true);
+                    SyncScheduler.triggerManualSync(MainActivity.this);
+                }
+            }
+
+            @Override
+            public void onError(Exception e) {
+                Snackbar.make(binding.getRoot(),
+                        getString(R.string.opml_import_failed, e.getMessage()),
+                        Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void showAddTagDialog() {
+        TagEditorDialog.show(this, null, tag ->
+                viewModel.saveTag(tag, new RepositoryCallback<Long>() {
+                    @Override
+                    public void onComplete(Long result) {
+                        // drawer tag counter refreshes through the tags LiveData
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        Toast.makeText(MainActivity.this,
+                                getString(R.string.error_tag_create_failed, e.getMessage()),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
     }
 
     private void showSortDialog() {

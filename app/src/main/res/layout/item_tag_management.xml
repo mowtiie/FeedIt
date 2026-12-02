@@ -1,48 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<!-- M3 list item. Swipe right reveals Delete (a full swipe triggers it); tap to rename. -->
+<com.google.android.material.listitem.ListItemLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clickable="true"
-    android:focusable="true"
-    app:cardUseCompatPadding="true"
-    android:layout_marginHorizontal="8dp"
-    app:cardElevation="0dp">
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginVertical="1dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:padding="16dp"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_tag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            app:tint="?attr/colorOnSurfaceVariant" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/text_tag_name"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="?attr/colorOnSurface"
-            android:textAppearance="?attr/textAppearanceTitleMedium" />
+    <com.google.android.material.listitem.ListItemRevealLayout
+        android:id="@+id/reveal_delete"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        app:primaryActionSwipeMode="direct">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_delete_tag"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="@style/Widget.Material3.Button.IconButton.Filled.ListItemRevealLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/content_desc_delete_tag"
+            app:backgroundTint="?attr/colorErrorContainer"
             app:icon="@drawable/ic_delete"
-            app:iconTint="?attr/colorError"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:contentDescription="@string/content_desc_delete_tag"/>
-    </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+            app:iconTint="?attr/colorOnErrorContainer" />
+
+    </com.google.android.material.listitem.ListItemRevealLayout>
+
+    <com.google.android.material.listitem.ListItemCardView
+        android:id="@+id/card_tag"
+        style="@style/Widget.Material3.ListItemCardView.Segmented"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                style="@style/Widget.Material3.ImageView.ListItem.LeadingIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tag" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/text_tag_name"
+                style="@style/Widget.Material3.TextView.ListItem.LabelText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
+
+        </LinearLayout>
+    </com.google.android.material.listitem.ListItemCardView>
+
+</com.google.android.material.listitem.ListItemLayout>
