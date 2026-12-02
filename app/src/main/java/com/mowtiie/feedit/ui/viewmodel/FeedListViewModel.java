@@ -38,7 +38,6 @@ public class FeedListViewModel extends AndroidViewModel {
             displayedFeeds.setValue(buildDisplayedList());
         });
 
-        repository.loadFeedsWithTags();
     }
 
     /** Feeds after the search query and sort order are applied. */
