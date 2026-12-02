@@ -29,7 +29,7 @@
 
         </com.google.android.material.appbar.AppBarLayout>
 
-        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        <com.mowtiie.feedit.util.DirectionAwareSwipeRefreshLayout
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -51,7 +51,7 @@
                     layout="@layout/view_empty_state" />
 
             </FrameLayout>
-        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+        </com.mowtiie.feedit.util.DirectionAwareSwipeRefreshLayout>
 
         <View
             android:id="@+id/fab_scrim"
