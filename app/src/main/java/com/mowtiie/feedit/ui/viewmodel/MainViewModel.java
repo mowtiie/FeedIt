@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 
 import com.mowtiie.feedit.data.ArticleDao;
+import com.mowtiie.feedit.data.ArticleList;
 import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.FeedTags;
@@ -28,6 +29,7 @@ import java.util.function.Consumer;
 public class MainViewModel extends AndroidViewModel {
 
     private final FeedRepository repository;
+    private final ArticleList articleList;
     private final SharedPreferences prefs;
 
     private final MediatorLiveData<List<ArticleUiState>> articleUiStates = new MediatorLiveData<>();
@@ -47,13 +49,14 @@ public class MainViewModel extends AndroidViewModel {
     public MainViewModel(@NonNull Application application) {
         super(application);
         repository = FeedRepository.getInstance(application);
+        articleList = repository.openArticleList();
         prefs = application.getSharedPreferences(PrefsKeys.PREFS_NAME, Application.MODE_PRIVATE);
         sortOrder = ArticleDao.SortOrder.valueOf(
                 prefs.getString(PrefsKeys.SORT_ORDER, ArticleDao.SortOrder.NEWEST.name()));
         showRead = prefs.getBoolean(PrefsKeys.SHOW_READ, true);
         showUnread = prefs.getBoolean(PrefsKeys.SHOW_UNREAD, true);
 
-        articleUiStates.addSource(repository.getArticles(), articles -> {
+        articleUiStates.addSource(articleList.getArticles(), articles -> {
             latestArticles = articles;
             articleUiStates.setValue(buildUiStates());
         });
@@ -65,6 +68,11 @@ public class MainViewModel extends AndroidViewModel {
 
         repository.loadTags();
         repository.loadFeedsWithTags();
+    }
+
+    @Override
+    protected void onCleared() {
+        articleList.close();
     }
 
     public LiveData<List<ArticleUiState>> getArticleUiStates() {
@@ -198,7 +206,7 @@ public class MainViewModel extends AndroidViewModel {
     }
 
     public void refresh() {
-        repository.loadArticles(scopeFeedId, scopeTagId, showRead, showUnread, starredOnly, searchQuery, sortOrder);
+        articleList.load(scopeFeedId, scopeTagId, showRead, showUnread, starredOnly, searchQuery, sortOrder);
     }
 
     private void updateArticleOptimistically(long articleId, Consumer<Article> mutator) {
