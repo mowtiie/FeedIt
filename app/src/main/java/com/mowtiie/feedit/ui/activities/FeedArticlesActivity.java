@@ -31,7 +31,6 @@ import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleActionsBottomSheet;
 import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.InsetsUtil;
-import com.mowtiie.feedit.util.PrefsKeys;
 
 import java.util.List;
 
@@ -117,7 +116,7 @@ public class FeedArticlesActivity extends FeedItActivity implements ArticleAdapt
     @Override
     protected void onResume() {
         super.onResume();
-        String layoutStyle = getSharedPreferences(PrefsKeys.PREFS_NAME, MODE_PRIVATE).getString(PrefsKeys.ARTICLE_LAYOUT_STYLE, PrefsKeys.DEFAULT_LAYOUT);
+        String layoutStyle = viewModel.getArticleLayoutStyle();
         adapter.setLayoutStyle(layoutStyle);
     }
 

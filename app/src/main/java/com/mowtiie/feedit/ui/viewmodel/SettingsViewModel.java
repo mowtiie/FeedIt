@@ -1,7 +1,6 @@
 package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
-import android.content.SharedPreferences;
 import android.database.sqlite.SQLiteConstraintException;
 import android.net.Uri;
 
@@ -11,6 +10,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.mowtiie.feedit.R;
+import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.data.DatabaseHelper;
 import com.mowtiie.feedit.data.FeedDao;
 import com.mowtiie.feedit.data.FeedRepository;
@@ -23,7 +23,6 @@ import com.mowtiie.feedit.parser.OpmlExportEntry;
 import com.mowtiie.feedit.parser.OpmlParser;
 import com.mowtiie.feedit.parser.OpmlWriter;
 import com.mowtiie.feedit.sync.SyncScheduler;
-import com.mowtiie.feedit.util.PrefsKeys;
 import com.mowtiie.feedit.util.ThemeManager;
 
 import java.io.IOException;
@@ -39,7 +38,7 @@ import java.util.concurrent.Executors;
 
 public class SettingsViewModel extends AndroidViewModel {
 
-    private final SharedPreferences prefs;
+    private final SettingsRepository settings;
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
 
     private final MutableLiveData<Boolean> wifiOnly = new MutableLiveData<>();
@@ -58,18 +57,18 @@ public class SettingsViewModel extends AndroidViewModel {
 
     public SettingsViewModel(@NonNull Application application) {
         super(application);
-        prefs = application.getSharedPreferences(PrefsKeys.PREFS_NAME, Application.MODE_PRIVATE);
-        wifiOnly.setValue(prefs.getBoolean(PrefsKeys.SYNC_WIFI_ONLY, false));
-        syncIntervalMinutes.setValue(prefs.getLong(PrefsKeys.SYNC_INTERVAL_MINUTES, 60L));
-        retentionDays.setValue(prefs.getLong(PrefsKeys.RETENTION_DAYS, PrefsKeys.DEFAULT_RETENTION_DAYS));
-        defaultOpenMode.setValue(prefs.getInt(PrefsKeys.DEFAULT_OPEN_MODE, Feed.OPEN_MODE_IN_APP));
-        readerTextSize.setValue(prefs.getString(PrefsKeys.READER_TEXT_SIZE, PrefsKeys.TEXT_SIZE_DEFAULT));
-        notificationsEnabled.setValue(prefs.getBoolean(PrefsKeys.NOTIFICATIONS_ENABLED, true));
-        darkMode.setValue(prefs.getString(PrefsKeys.DARK_MODE, "system"));
-        startupPage.setValue(prefs.getString(PrefsKeys.STARTUP_PAGE, PrefsKeys.STARTUP_PAGE_ALL));
-        contrastLevel.setValue(prefs.getString(PrefsKeys.CONTRAST_LEVEL, PrefsKeys.CONTRAST_STANDARD));
-        dynamicColorsEnabled.setValue(prefs.getBoolean(PrefsKeys.DYNAMIC_COLORS_ENABLED, false));
-        articleLayoutStyle.setValue(prefs.getString(PrefsKeys.ARTICLE_LAYOUT_STYLE, PrefsKeys.DEFAULT_LAYOUT));
+        settings = SettingsRepository.getInstance(application);
+        wifiOnly.setValue(settings.isSyncWifiOnly());
+        syncIntervalMinutes.setValue(settings.getSyncIntervalMinutes());
+        retentionDays.setValue(settings.getRetentionDays());
+        defaultOpenMode.setValue(settings.getDefaultOpenMode());
+        readerTextSize.setValue(settings.getReaderTextSize());
+        notificationsEnabled.setValue(settings.areNotificationsEnabled());
+        darkMode.setValue(settings.getDarkMode());
+        startupPage.setValue(settings.getStartupPage());
+        contrastLevel.setValue(settings.getContrastLevel());
+        dynamicColorsEnabled.setValue(settings.isDynamicColorsEnabled());
+        articleLayoutStyle.setValue(settings.getArticleLayoutStyle());
     }
 
     public LiveData<Boolean> getWifiOnly() {
@@ -81,7 +80,7 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void setDefaultOpenMode(int mode) {
-        prefs.edit().putInt(PrefsKeys.DEFAULT_OPEN_MODE, mode).apply();
+        settings.setDefaultOpenMode(mode);
         defaultOpenMode.setValue(mode);
     }
 
@@ -90,7 +89,7 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void setReaderTextSize(String size) {
-        prefs.edit().putString(PrefsKeys.READER_TEXT_SIZE, size).apply();
+        settings.setReaderTextSize(size);
         readerTextSize.setValue(size);
     }
 
@@ -99,7 +98,7 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void setRetentionDays(long days) {
-        prefs.edit().putLong(PrefsKeys.RETENTION_DAYS, days).apply();
+        settings.setRetentionDays(days);
         retentionDays.setValue(days);
     }
 
@@ -140,45 +139,45 @@ public class SettingsViewModel extends AndroidViewModel {
     }
 
     public void setWifiOnly(boolean value) {
-        prefs.edit().putBoolean(PrefsKeys.SYNC_WIFI_ONLY, value).apply();
+        settings.setSyncWifiOnly(value);
         wifiOnly.setValue(value);
         SyncScheduler.schedulePeriodicSync(getApplication());
     }
 
     public void setSyncIntervalMinutes(long minutes) {
-        prefs.edit().putLong(PrefsKeys.SYNC_INTERVAL_MINUTES, minutes).apply();
+        settings.setSyncIntervalMinutes(minutes);
         syncIntervalMinutes.setValue(minutes);
         SyncScheduler.schedulePeriodicSync(getApplication());
     }
 
     public void setNotificationsEnabled(boolean value) {
-        prefs.edit().putBoolean(PrefsKeys.NOTIFICATIONS_ENABLED, value).apply();
+        settings.setNotificationsEnabled(value);
         notificationsEnabled.setValue(value);
     }
 
     public void setDarkMode(String mode) {
-        prefs.edit().putString(PrefsKeys.DARK_MODE, mode).apply();
+        settings.setDarkMode(mode);
         darkMode.setValue(mode);
         ThemeManager.applyDarkMode(mode);
     }
 
     public void setStartupPage(String page) {
-        prefs.edit().putString(PrefsKeys.STARTUP_PAGE, page).apply();
+        settings.setStartupPage(page);
         startupPage.setValue(page);
     }
 
     public void setContrastLevel(String level) {
-        prefs.edit().putString(PrefsKeys.CONTRAST_LEVEL, level).apply();
+        settings.setContrastLevel(level);
         contrastLevel.setValue(level);
     }
 
     public void setDynamicColorsEnabled(boolean enabled) {
-        prefs.edit().putBoolean(PrefsKeys.DYNAMIC_COLORS_ENABLED, enabled).apply();
+        settings.setDynamicColorsEnabled(enabled);
         dynamicColorsEnabled.setValue(enabled);
     }
 
     public void setArticleLayoutStyle(String style) {
-        prefs.edit().putString(PrefsKeys.ARTICLE_LAYOUT_STYLE, style).apply();
+        settings.setArticleLayoutStyle(style);
         articleLayoutStyle.setValue(style);
     }
 
@@ -253,7 +252,7 @@ public class SettingsViewModel extends AndroidViewModel {
                     }
 
                     Feed feed = new Feed();
-                    feed.setOpenMode(prefs.getInt(PrefsKeys.DEFAULT_OPEN_MODE, Feed.OPEN_MODE_IN_APP));
+                    feed.setOpenMode(settings.getDefaultOpenMode());
                     feed.setUrl(entry.getFeedUrl());
                     feed.setTitle(entry.getTitle());
                     feed.setSiteUrl(entry.getSiteUrl());
