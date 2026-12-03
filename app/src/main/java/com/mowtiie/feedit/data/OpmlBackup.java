@@ -94,7 +94,6 @@ final class OpmlBackup {
                 feed.setSiteUrl(entry.getSiteUrl());
                 feed.setCreatedAt(System.currentTimeMillis());
                 feed.setNotifyNew(true);
-                feed.setOpenMode(Feed.OPEN_MODE_BROWSER);
 
                 try {
                     long feedId = feedDao.insertFeed(feed);
