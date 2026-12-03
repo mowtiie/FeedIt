@@ -2,8 +2,10 @@ package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
 import android.text.Html;
+import android.text.Spannable;
 import android.text.Spanned;
 import android.text.SpannedString;
+import android.text.style.BulletSpan;
 
 import androidx.annotation.NonNull;
 import androidx.core.text.HtmlCompat;
@@ -17,6 +19,7 @@ import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.util.GlideImageGetter;
+import com.mowtiie.feedit.util.ReadingColumnLayout;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,6 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ArticleViewModel extends AndroidViewModel {
 
     private static final int CONTENT_HORIZONTAL_PADDING_DP = 20;
+    private static final int BULLET_GAP_DP = 8;
 
     private final FeedRepository repository;
     private final MutableLiveData<Article> article = new MutableLiveData<>();
@@ -69,15 +73,25 @@ public class ArticleViewModel extends AndroidViewModel {
     }
 
     /** Leaves a blank line between paragraphs, headings and quotes; list items stay together. */
-    static Spanned toSpanned(String html, Html.ImageGetter getter) {
+    static Spanned toSpanned(String html, Html.ImageGetter getter, int bulletGapPx) {
         Spanned spanned = HtmlCompat.fromHtml(html,
                 HtmlCompat.FROM_HTML_SEPARATOR_LINE_BREAK_LIST_ITEM, getter, null);
+        spaceBullets((Spannable) spanned, bulletGapPx);
         // The last block's separator would only add empty space under the article.
         int end = spanned.length();
         while (end > 0 && spanned.charAt(end - 1) == '\n') {
             end--;
         }
         return end == spanned.length() ? spanned : (Spanned) spanned.subSequence(0, end);
+    }
+
+    /** The platform's bullets all but touch their text, so swap in ones with a wider gap. */
+    private static void spaceBullets(Spannable text, int gapPx) {
+        for (BulletSpan bullet : text.getSpans(0, text.length(), BulletSpan.class)) {
+            text.setSpan(new BulletSpan(gapPx), text.getSpanStart(bullet), text.getSpanEnd(bullet),
+                    text.getSpanFlags(bullet));
+            text.removeSpan(bullet);
+        }
     }
 
     @Override
@@ -152,13 +166,16 @@ public class ArticleViewModel extends AndroidViewModel {
             return;
         }
         float density = getApplication().getResources().getDisplayMetrics().density;
-        int maxWidth = getApplication().getResources().getDisplayMetrics().widthPixels
-                - (int) (2 * CONTENT_HORIZONTAL_PADDING_DP * density);
+        // Inline images fit the reading column, which is narrower than a wide screen.
+        int columnWidth = Math.min(getApplication().getResources().getDisplayMetrics().widthPixels,
+                Math.round(ReadingColumnLayout.MAX_WIDTH_DP * density));
+        int maxWidth = columnWidth - (int) (2 * CONTENT_HORIZONTAL_PADDING_DP * density);
+        int bulletGap = Math.round(BULLET_GAP_DP * density);
         GlideImageGetter getter = new GlideImageGetter(getApplication(), maxWidth, loaded.getImageUrl(),
                 () -> imageLoadTick.setValue(imageLoadTick.getValue() + 1));
         imageGetter = getter;
         renderExecutor.execute(() -> {
-            Spanned spanned = toSpanned(html, getter);
+            Spanned spanned = toSpanned(html, getter, bulletGap);
             if (generation == loadGeneration.get()) {
                 renderedContent.postValue(spanned);
             }
