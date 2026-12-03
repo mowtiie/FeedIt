@@ -154,6 +154,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:id="@+id/divider_dynamic_colors"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
@@ -204,6 +206,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -387,6 +391,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -434,6 +440,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -551,6 +559,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -666,6 +676,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -714,6 +726,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -767,6 +781,8 @@
 
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -953,6 +969,8 @@
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -995,11 +1013,13 @@
                             android:layout_height="24dp"
                             android:layout_marginStart="8dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_forward" />
+                            android:src="@drawable/ic_open_in_new" />
 
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -1042,11 +1062,13 @@
                             android:layout_height="24dp"
                             android:layout_marginStart="8dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_forward" />
+                            android:src="@drawable/ic_open_in_new" />
 
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
@@ -1089,11 +1111,13 @@
                             android:layout_height="24dp"
                             android:layout_marginStart="8dp"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_forward" />
+                            android:src="@drawable/ic_open_in_new" />
 
                     </LinearLayout>
 
                     <com.google.android.material.divider.MaterialDivider
+                        app:dividerInsetStart="16dp"
+                        app:dividerInsetEnd="16dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
