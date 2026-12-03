@@ -56,6 +56,22 @@ public class FeedDaoTest {
     }
 
     @Test
+    public void setOpenModeForAll_updatesEveryFeed() {
+        FeedDao dao = new FeedDao(DatabaseHelper.getInstance(context));
+        Feed browser = feed("https://example.com/a");
+        browser.setOpenMode(Feed.OPEN_MODE_BROWSER);
+        long a = dao.insertFeed(browser);
+        long b = dao.insertFeed(feed("https://example.com/b"));
+
+        assertEquals(2, dao.setOpenModeForAll(Feed.OPEN_MODE_IN_APP));
+        assertEquals(Feed.OPEN_MODE_IN_APP, dao.getFeedById(a).getOpenMode());
+        assertEquals(Feed.OPEN_MODE_IN_APP, dao.getFeedById(b).getOpenMode());
+
+        assertEquals(2, dao.setOpenModeForAll(Feed.OPEN_MODE_BROWSER));
+        assertEquals(Feed.OPEN_MODE_BROWSER, dao.getFeedById(b).getOpenMode());
+    }
+
+    @Test
     public void upgradeFromV1_addsLastErrorColumnAndKeepsFeeds() {
         SQLiteDatabase v1 = context.openOrCreateDatabase("feedit.db", Context.MODE_PRIVATE, null);
         v1.execSQL("CREATE TABLE feeds (id INTEGER PRIMARY KEY AUTOINCREMENT, url TEXT NOT NULL UNIQUE,"

@@ -33,7 +33,7 @@ public class SettingsViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> dynamicColorsEnabled = new MutableLiveData<>();
     private final MutableLiveData<String> articleLayoutStyle = new MutableLiveData<>();
     private final MutableLiveData<Boolean> opmlBusy = new MutableLiveData<>(false);
-    private final MutableLiveData<String> opmlMessage = new MutableLiveData<>();
+    private final MutableLiveData<String> statusMessage = new MutableLiveData<>();
 
     public SettingsViewModel(@NonNull Application application) {
         super(application);
@@ -62,6 +62,23 @@ public class SettingsViewModel extends AndroidViewModel {
     public void setDefaultOpenMode(int mode) {
         settings.setDefaultOpenMode(mode);
         defaultOpenMode.setValue(mode);
+    }
+
+    /** Replaces every feed's own open mode with the default one. */
+    public void applyDefaultOpenModeToAllFeeds() {
+        FeedRepository.getInstance(getApplication()).setOpenModeForAllFeeds(settings.getDefaultOpenMode(),
+                new RepositoryCallback<Integer>() {
+                    @Override
+                    public void onComplete(Integer count) {
+                        statusMessage.setValue(getApplication().getResources()
+                                .getQuantityString(R.plurals.open_mode_applied, count, count));
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        statusMessage.setValue(getApplication().getString(R.string.open_mode_apply_failed, e.getMessage()));
+                    }
+                });
     }
 
     public LiveData<String> getReaderTextSize() {
@@ -114,8 +131,8 @@ public class SettingsViewModel extends AndroidViewModel {
         return opmlBusy;
     }
 
-    public LiveData<String> getOpmlMessage() {
-        return opmlMessage;
+    public LiveData<String> getStatusMessage() {
+        return statusMessage;
     }
 
     public void setWifiOnly(boolean value) {
@@ -167,13 +184,13 @@ public class SettingsViewModel extends AndroidViewModel {
             @Override
             public void onComplete(Integer count) {
                 opmlBusy.setValue(false);
-                opmlMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_exported, count, count));
+                statusMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_exported, count, count));
             }
 
             @Override
             public void onError(Exception e) {
                 opmlBusy.setValue(false);
-                opmlMessage.setValue(getApplication().getString(R.string.opml_export_failed, e.getMessage()));
+                statusMessage.setValue(getApplication().getString(R.string.opml_export_failed, e.getMessage()));
             }
         });
     }
@@ -184,13 +201,13 @@ public class SettingsViewModel extends AndroidViewModel {
             @Override
             public void onComplete(Integer count) {
                 opmlBusy.setValue(false);
-                opmlMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_imported, count, count));
+                statusMessage.setValue(getApplication().getResources().getQuantityString(R.plurals.opml_imported, count, count));
             }
 
             @Override
             public void onError(Exception e) {
                 opmlBusy.setValue(false);
-                opmlMessage.setValue(getApplication().getString(R.string.opml_import_failed, e.getMessage()));
+                statusMessage.setValue(getApplication().getString(R.string.opml_import_failed, e.getMessage()));
             }
         });
     }
