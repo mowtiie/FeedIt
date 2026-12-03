@@ -70,7 +70,6 @@ public class ArticleDetailActivity extends FeedItActivity {
 
         binding = ActivityArticleDetailBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.scrollContent);
 
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
@@ -118,6 +117,12 @@ public class ArticleDetailActivity extends FeedItActivity {
     private void setupNavigationBar() {
         boolean canNavigate = articleIds != null && articleIds.length > 1;
         binding.barArticleNavigation.setVisibility(canNavigate ? View.VISIBLE : View.GONE);
+        if (canNavigate) {
+            // The bar covers the bottom inset, and the text ends above the bar.
+            InsetsUtil.applySideInsets(binding.scrollContent);
+        } else {
+            InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.scrollContent);
+        }
         binding.buttonPreviousArticle.setOnClickListener(v -> step(-1));
         binding.buttonNextArticle.setOnClickListener(v -> step(1));
         ViewCompat.setOnApplyWindowInsetsListener(binding.barArticleNavigation, (v, windowInsets) -> {
