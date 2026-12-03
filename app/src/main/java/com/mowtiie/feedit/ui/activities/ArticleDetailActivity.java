@@ -3,6 +3,7 @@ package com.mowtiie.feedit.ui.activities;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -12,6 +13,7 @@ import android.util.TypedValue;
 import android.view.Menu;
 import android.view.View;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -36,6 +38,7 @@ import com.mowtiie.feedit.util.ArticleImageReflow;
 import com.mowtiie.feedit.util.ArticleNavigation;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleUiState;
+import com.mowtiie.feedit.util.HorizontalSwipeDetector;
 import com.mowtiie.feedit.util.InsetsUtil;
 import com.mowtiie.feedit.util.ReaderTextSize;
 import com.mowtiie.feedit.util.ReaderTextSizeDialog;
@@ -57,6 +60,9 @@ public class ArticleDetailActivity extends FeedItActivity {
     private long currentArticleId;
     private ArticleImageReflow imageReflow;
     private float baseTextSizePx;
+    private HorizontalSwipeDetector swipeDetector;
+    /** Whether the gesture in progress started somewhere a swipe may change the article. */
+    private boolean swipeAllowed;
 
     /** Intent that opens an article and lets the reader step through the list it came from. */
     public static Intent newIntent(Context context, List<ArticleUiState> items, long articleId) {
@@ -101,6 +107,7 @@ public class ArticleDetailActivity extends FeedItActivity {
         baseTextSizePx = binding.textContent.getTextSize();
         applyReaderTextSize(viewModel.getReaderTextSize());
         setupActionBar();
+        swipeDetector = new HorizontalSwipeDetector(getResources().getDisplayMetrics().density);
         binding.buttonOpenEmptyArticle.setOnClickListener(v -> openInBrowser());
         binding.scrollContent.setOnScrollChangeListener(
                 (NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {
@@ -190,6 +197,54 @@ public class ArticleDetailActivity extends FeedItActivity {
         int index = ArticleNavigation.indexOf(articleIds, currentArticleId);
         binding.buttonPreviousArticle.setEnabled(ArticleNavigation.neighbor(articleIds, index, -1) != -1L);
         binding.buttonNextArticle.setEnabled(ArticleNavigation.neighbor(articleIds, index, 1) != -1L);
+    }
+
+    /** Swiping across the article steps to its neighbour: leftwards for the next one. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (swipeDetector == null) {
+            return super.dispatchTouchEvent(event);
+        }
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            // Checked before the text sees the touch: pressing a link selects it for a moment.
+            swipeAllowed = isOnArticle(event) && !binding.textContent.hasSelection();
+        }
+        int direction = swipeDetector.onTouchEvent(event);
+        if (direction == 0 || !swipeAllowed || articleIds == null || articleIds.length < 2) {
+            return super.dispatchTouchEvent(event);
+        }
+        // Cancel rather than lift, so a link under the finger doesn't open.
+        MotionEvent cancel = MotionEvent.obtain(event);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        super.dispatchTouchEvent(cancel);
+        cancel.recycle();
+
+        boolean rtl = binding.getRoot().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        int delta = (direction < 0) != rtl ? 1 : -1;
+        if (ArticleNavigation.neighbor(articleIds, ArticleNavigation.indexOf(articleIds, currentArticleId), delta) != -1L) {
+            step(delta);
+            slideIn(-direction);
+        }
+        return true;
+    }
+
+    /** Inside the scrolling article, not on the top bar or the bottom bar over it. */
+    private boolean isOnArticle(MotionEvent event) {
+        Rect content = new Rect();
+        binding.scrollContent.getGlobalVisibleRect(content);
+        Rect bar = new Rect();
+        boolean onBar = binding.barArticleActions.getGlobalVisibleRect(bar)
+                && bar.contains((int) event.getX(), (int) event.getY());
+        return content.contains((int) event.getX(), (int) event.getY()) && !onBar;
+    }
+
+    /** Brings the new article in from the side it was pulled from: 1 is the right. */
+    private void slideIn(int fromSide) {
+        View content = binding.scrollContent;
+        content.animate().cancel();
+        content.setTranslationX(fromSide * 48 * getResources().getDisplayMetrics().density);
+        content.setAlpha(0f);
+        content.animate().translationX(0f).alpha(1f).setDuration(180L);
     }
 
     private void step(int delta) {
