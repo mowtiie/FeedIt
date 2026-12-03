@@ -205,7 +205,7 @@ public class TagsFragment extends Fragment implements TagAdapter.Listener {
                         if (binding != null) {
                             Snackbar.make(binding.getRoot(),
                                     getString(R.string.error_tag_create_failed, e.getMessage()),
-                                    Snackbar.LENGTH_SHORT).show();
+                                    Snackbar.LENGTH_SHORT).setAnchorView(binding.fabAdd).show();
                         }
                     }
                 }));
