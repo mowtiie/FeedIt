@@ -2,7 +2,6 @@ package com.mowtiie.feedit.net;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -13,7 +12,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.GZIPInputStream;
+
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 public class FeedAutoDiscovery {
 
@@ -53,21 +54,15 @@ public class FeedAutoDiscovery {
 
     public List<Discovery> discover(String pageUrl) {
         List<Discovery> results = new ArrayList<>();
-        HttpURLConnection connection = null;
-        try {
-            connection = SafeHttp.open(pageUrl, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, requestHeaders());
-            if (connection.getResponseCode() / 100 == 2) {
-                String html = readLimited(connection, MAX_HTML_BYTES);
+        try (Response response = SafeHttp.open(pageUrl, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, requestHeaders(), null)) {
+            if (response.isSuccessful()) {
+                String html = readLimited(response, MAX_HTML_BYTES);
                 if (looksLikeFeed(html)) {
                     return results;
                 }
-                results.addAll(parseFeedLinks(html, connection.getURL().toString()));
+                results.addAll(parseFeedLinks(html, response.request().url().toString()));
             }
         } catch (IOException ignored) {
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
         }
         if (results.isEmpty()) {
             results.addAll(probeCommonPaths(pageUrl));
@@ -124,18 +119,12 @@ public class FeedAutoDiscovery {
                 break;
             }
             String candidate = origin + path;
-            HttpURLConnection connection = null;
-            try {
-                connection = SafeHttp.open(candidate, PROBE_TIMEOUT_MS, PROBE_TIMEOUT_MS, requestHeaders());
-                if (connection.getResponseCode() / 100 == 2 && looksLikeFeed(readLimited(connection, SNIFF_BYTES))) {
+            try (Response response = SafeHttp.open(candidate, PROBE_TIMEOUT_MS, PROBE_TIMEOUT_MS, requestHeaders(), null)) {
+                if (response.isSuccessful() && looksLikeFeed(readLimited(response, SNIFF_BYTES))) {
                     found.add(new Discovery(candidate, null));
                     break;
                 }
             } catch (IOException ignored) {
-            } finally {
-                if (connection != null) {
-                    connection.disconnect();
-                }
             }
         }
         return found;
@@ -145,17 +134,19 @@ public class FeedAutoDiscovery {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("User-Agent", FeedFetcher.USER_AGENT);
         headers.put("Accept", "text/html, application/xhtml+xml, " + FeedFetcher.ACCEPT);
-        headers.put("Accept-Encoding", "gzip");
         return headers;
     }
 
-    private String readLimited(HttpURLConnection connection, int maxBytes) throws IOException {
+    private String readLimited(Response response, int maxBytes) throws IOException {
+        ResponseBody body = response.body();
+        if (body == null) {
+            return "";
+        }
         StringBuilder builder = new StringBuilder();
         byte[] chunk = new byte[8192];
         int read;
         int total = 0;
-        InputStream raw = connection.getInputStream();
-        try (InputStream in = "gzip".equalsIgnoreCase(connection.getContentEncoding()) ? new GZIPInputStream(raw) : raw) {
+        try (InputStream in = body.byteStream()) {
             while ((read = in.read(chunk)) != -1) {
                 total += read;
                 builder.append(new String(chunk, 0, read, StandardCharsets.UTF_8));
