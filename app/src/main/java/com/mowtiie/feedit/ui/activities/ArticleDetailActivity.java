@@ -223,11 +223,17 @@ public class ArticleDetailActivity extends FeedItActivity {
     /** Shows the article's text, or says there is none. Null means it is still loading. */
     private void renderContent(Spanned content) {
         binding.textContent.setText(content);
+        if (content == null) {
+            binding.progressContent.show();
+        } else {
+            binding.progressContent.hide();
+        }
         boolean empty = content != null && content.toString().trim().isEmpty();
         binding.textContent.setVisibility(empty ? View.GONE : View.VISIBLE);
         binding.layoutNoContent.setVisibility(empty ? View.VISIBLE : View.GONE);
 
         Article article = viewModel.getArticle().getValue();
+        binding.textNoContent.setText(article == null ? R.string.article_unavailable : R.string.article_no_content);
         boolean hasLink = article != null && article.getLink() != null && !article.getLink().isEmpty();
         binding.buttonOpenEmptyArticle.setVisibility(hasLink ? View.VISIBLE : View.GONE);
     }
