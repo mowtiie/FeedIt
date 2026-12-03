@@ -11,7 +11,8 @@ import androidx.core.widget.NestedScrollView;
 
 /**
  * Re-lays out article text after an inline image changes size. Only the image spans are touched, so
- * a selection survives, and the line at the top of the screen stays where it is.
+ * a selection survives, and the line at the top of the screen stays where it is. Other changes that
+ * move the text, such as its size, can hold that line with {@link #holdTopLine}.
  */
 public class ArticleImageReflow {
 
@@ -30,10 +31,7 @@ public class ArticleImageReflow {
             textView.setText(text);
             return;
         }
-        // Several images can arrive in one frame; the first anchor covers them all.
-        if (!anchorPending) {
-            holdTopLine();
-        }
+        holdTopLine();
         Spannable spannable = (Spannable) text;
         for (ImageSpan span : spannable.getSpans(0, spannable.length(), ImageSpan.class)) {
             // Setting a span again is how the layout learns that its size changed.
@@ -43,7 +41,11 @@ public class ArticleImageReflow {
     }
 
     /** Scrolls by however far the line now at the top of the screen moves in the next layout. */
-    private void holdTopLine() {
+    public void holdTopLine() {
+        // Several changes can land in one frame; the first anchor covers them all.
+        if (anchorPending) {
+            return;
+        }
         Layout layout = textView.getLayout();
         int intoText = scroll.getScrollY() - textView.getTop();
         // Above the text there is nothing to hold: the title and header don't move.
