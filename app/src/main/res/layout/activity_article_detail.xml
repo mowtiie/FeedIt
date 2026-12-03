@@ -111,7 +111,7 @@
     </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
-        android:id="@+id/bar_article_navigation"
+        android:id="@+id/bar_article_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
@@ -119,29 +119,57 @@
         android:orientation="horizontal"
         android:paddingHorizontal="8dp"
         android:paddingVertical="4dp"
-        android:visibility="gone">
+        app:layout_behavior="com.google.android.material.behavior.HideViewOnScrollBehavior">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_previous_article"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="?attr/materialIconButtonStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_weight="1"
-            android:text="@string/action_previous_article"
-            app:icon="@drawable/ic_arrow_upward"
-            app:iconGravity="textStart"
-            app:iconTint="?attr/colorOnSurfaceVariant" />
+            android:contentDescription="@string/action_previous_article"
+            app:icon="@drawable/ic_chevron_back"
+            app:iconTint="@color/reader_bar_icon" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_star"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/action_star"
+            app:icon="@drawable/ic_star_outlined"
+            app:iconTint="@color/reader_bar_icon" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_open_browser"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/action_open_browser"
+            app:icon="@drawable/ic_browser"
+            app:iconTint="@color/reader_bar_icon" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_share"
+            style="?attr/materialIconButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/action_share"
+            app:icon="@drawable/ic_share"
+            app:iconTint="@color/reader_bar_icon" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_next_article"
-            style="@style/Widget.Material3.Button.TextButton"
+            style="?attr/materialIconButtonStyle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:layout_weight="1"
-            android:text="@string/action_next_article"
-            app:icon="@drawable/ic_arrow_downward"
-            app:iconGravity="textStart"
-            app:iconTint="?attr/colorOnSurfaceVariant" />
+            android:contentDescription="@string/action_next_article"
+            app:icon="@drawable/ic_chevron_forward"
+            app:iconTint="@color/reader_bar_icon" />
 
     </LinearLayout>
 
