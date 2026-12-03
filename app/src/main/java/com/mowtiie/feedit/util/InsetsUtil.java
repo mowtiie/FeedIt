@@ -42,6 +42,15 @@ public final class InsetsUtil {
         }
     }
 
+    /** For scrolling content that sits above a bottom bar which already handles the bottom inset. */
+    public static void applySideInsets(@NonNull View content) {
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(bars.left, v.getPaddingTop(), bars.right, 0);
+            return windowInsets;
+        });
+    }
+
     /** Keeps a floating button above the system navigation bar. */
     public static void applyFabInsets(@NonNull View fab) {
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) fab.getLayoutParams();
