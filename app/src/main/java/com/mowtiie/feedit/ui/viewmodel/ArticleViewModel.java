@@ -48,6 +48,10 @@ public class ArticleViewModel extends AndroidViewModel {
         return SettingsRepository.getInstance(getApplication()).getReaderTextSize();
     }
 
+    public void setReaderTextSize(String size) {
+        SettingsRepository.getInstance(getApplication()).setReaderTextSize(size);
+    }
+
     public LiveData<Article> getArticle() {
         return article;
     }

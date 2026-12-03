@@ -7,4 +7,9 @@
         android:title="@string/action_mark_unread"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_text_size"
+        android:title="@string/action_text_size"
+        app:showAsAction="never" />
+
 </menu>
