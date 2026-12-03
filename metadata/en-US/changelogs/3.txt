@@ -1,0 +1,9 @@
+- Much faster syncing, even on networks with broken IPv6
+- Smoother long lists that load as you scroll
+- New buttons for adding items and marking all as read
+- Filter and sort from the top bar
+- Search, sort and swipe actions for feeds and tags
+- Refreshed swipe gestures, with fewer accidental pull-to-refreshes
+- About is now part of Settings
+- Opening articles from notifications fixed
+- OPML import starts right from the empty screen
