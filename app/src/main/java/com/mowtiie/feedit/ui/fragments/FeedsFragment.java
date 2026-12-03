@@ -31,7 +31,7 @@ import java.util.List;
 
 public class FeedsFragment extends Fragment implements FeedAdapter.Listener {
 
-    private static final int FAB_CLEARANCE_DP = 88;
+    private static final int FAB_CLEARANCE_DP = 96;
 
     private FragmentFeedsBinding binding;
     private FeedListViewModel viewModel;
