@@ -17,9 +17,8 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "com.mowtiie.feedit"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
+        // OkHttp 5.5 needs API 37 to compile against; targetSdk stays 36, so runtime behavior is unchanged.
+        version = release(37)
     }
 
     defaultConfig {
@@ -89,12 +88,17 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     implementation(libs.glide)
+    implementation(libs.glide.okhttp3)
+    implementation(libs.okhttp)
+    annotationProcessor(libs.glide.compiler)
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.okhttp.tls)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }

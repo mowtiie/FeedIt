@@ -1,16 +1,19 @@
 package com.mowtiie.feedit.net;
 
+import androidx.annotation.Nullable;
+
 import com.mowtiie.feedit.BuildConfig;
 import com.mowtiie.feedit.sync.SyncLog;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.net.UnknownServiceException;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.zip.GZIPInputStream;
+
+import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 public class FeedFetcher {
 
@@ -22,11 +25,27 @@ public class FeedFetcher {
     private static final int READ_TIMEOUT_MS = 15_000;
     private static final int MAX_BODY_BYTES = 5 * 1024 * 1024;
 
+    @Nullable
+    private final Object cancellationTag;
+
+    public FeedFetcher() {
+        this(null);
+    }
+
+    /** Requests made by this fetcher carry {@code cancellationTag}, so {@link #cancelAll()} can abort them. */
+    public FeedFetcher(@Nullable Object cancellationTag) {
+        this.cancellationTag = cancellationTag;
+    }
+
+    /** Aborts this fetcher's requests that are in flight; their fetch() calls return an error result. */
+    public void cancelAll() {
+        HttpClients.cancelTagged(cancellationTag);
+    }
+
     public FetchResult fetch(String url, String previousEtag, String previousLastModified) {
-        HttpURLConnection connection = null;
         try {
+            // No Accept-Encoding here: OkHttp asks for gzip itself and unzips the body.
             Map<String, String> headers = new LinkedHashMap<>();
-            headers.put("Accept-Encoding", "gzip");
             headers.put("Accept", ACCEPT);
             headers.put("User-Agent", USER_AGENT);
             if (previousEtag != null) {
@@ -37,34 +56,29 @@ public class FeedFetcher {
             }
 
             long connectStart = System.currentTimeMillis();
-            connection = SafeHttp.open(url, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, headers);
-            int status = connection.getResponseCode();
-            SyncLog.d("      HTTP " + status + " headers in " + (System.currentTimeMillis() - connectStart) + "ms");
+            try (Response response = SafeHttp.open(url, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, headers, cancellationTag)) {
+                int status = response.code();
+                SyncLog.d("      HTTP " + status + " (" + response.protocol() + ") headers in "
+                        + (System.currentTimeMillis() - connectStart) + "ms");
 
-            if (status == HttpURLConnection.HTTP_NOT_MODIFIED) {
-                return FetchResult.notModified(status);
+                if (status == 304) {
+                    return FetchResult.notModified(status);
+                }
+                if (status < 200 || status >= 300) {
+                    return FetchResult.error(describeHttpError(status, url));
+                }
+
+                long bodyStart = System.currentTimeMillis();
+                byte[] body = readBody(response);
+                SyncLog.d("      body " + body.length + " bytes in " + (System.currentTimeMillis() - bodyStart) + "ms");
+
+                return FetchResult.success(status, body, response.header("ETag"), response.header("Last-Modified"));
             }
-            if (status < 200 || status >= 300) {
-                return FetchResult.error(describeHttpError(status, url));
-            }
-
-            long bodyStart = System.currentTimeMillis();
-            byte[] body = readBody(connection);
-            SyncLog.d("      body " + body.length + " bytes in " + (System.currentTimeMillis() - bodyStart) + "ms");
-
-            String etag = connection.getHeaderField("ETag");
-            String lastModified = connection.getHeaderField("Last-Modified");
-            return FetchResult.success(status, body, etag, lastModified);
-
         } catch (UnknownServiceException e) {
             return FetchResult.error("Cleartext HTTP is blocked, the feed must be served over https: " + url);
         } catch (IOException e) {
             SyncLog.w("      fetch threw " + e.getClass().getSimpleName() + ": " + e.getMessage() + " for " + url);
             return FetchResult.error(e.getClass().getSimpleName() + (e.getMessage() != null ? ": " + e.getMessage() : ""));
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
         }
     }
 
@@ -75,11 +89,12 @@ public class FeedFetcher {
         return "HTTP " + status + " fetching " + url;
     }
 
-    private byte[] readBody(HttpURLConnection connection) throws IOException {
-        String encoding = connection.getContentEncoding();
-        InputStream raw = connection.getInputStream();
-
-        try (InputStream in = "gzip".equalsIgnoreCase(encoding) ? new GZIPInputStream(raw) : raw) {
+    private byte[] readBody(Response response) throws IOException {
+        ResponseBody responseBody = response.body();
+        if (responseBody == null) {
+            return new byte[0];
+        }
+        try (InputStream in = responseBody.byteStream()) {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             byte[] chunk = new byte[8192];
             int read;

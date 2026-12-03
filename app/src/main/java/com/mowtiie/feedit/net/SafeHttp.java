@@ -1,16 +1,23 @@
 package com.mowtiie.feedit.net;
 
+import androidx.annotation.Nullable;
+
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 
 /**
- * Opens HTTP connections the way a reader needs: redirects are followed manually so that
+ * Opens HTTP requests the way a reader needs: redirects are followed manually so that
  * a hop to {@code http://} is upgraded to {@code https://}. Android blocks cleartext traffic
- * and {@link HttpURLConnection} never follows an https-to-http redirect on its own, which
- * breaks feeds such as Blogger (redirects to http://feeds.feedburner.com).
+ * and an https-to-http redirect would otherwise fail, which breaks feeds such as Blogger
+ * (redirects to http://feeds.feedburner.com).
  */
 public final class SafeHttp {
 
@@ -40,25 +47,39 @@ public final class SafeHttp {
                 || status == 308;
     }
 
-    /** Connects to the URL, follows up to five redirects and returns the connection with its response ready. */
-    public static HttpURLConnection open(String url, int connectTimeoutMs, int readTimeoutMs,
-                                         Map<String, String> headers) throws IOException {
+    /**
+     * Requests the URL, follows up to five redirects and returns the final response. The caller must
+     * close it. {@code tag}, if given, marks every request so {@link HttpClients#cancelTagged} can
+     * cancel them while they are in flight.
+     */
+    public static Response open(String url, int connectTimeoutMs, int readTimeoutMs,
+                                Map<String, String> headers, @Nullable Object tag) throws IOException {
+        OkHttpClient client = HttpClients.feeds().newBuilder()
+                .connectTimeout(connectTimeoutMs, TimeUnit.MILLISECONDS)
+                .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
+                .build();
+
         String current = upgradeToHttps(url);
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
-            HttpURLConnection connection = (HttpURLConnection) new URL(current).openConnection();
-            connection.setInstanceFollowRedirects(false);
-            connection.setConnectTimeout(connectTimeoutMs);
-            connection.setReadTimeout(readTimeoutMs);
+            Request.Builder request = new Request.Builder();
+            try {
+                request.url(current);
+            } catch (IllegalArgumentException e) {
+                throw new MalformedURLException("Not a valid URL: " + current);
+            }
             for (Map.Entry<String, String> header : headers.entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
+                request.header(header.getKey(), header.getValue());
+            }
+            if (tag != null) {
+                request.tag(tag);
             }
 
-            int status = connection.getResponseCode();
-            String location = connection.getHeaderField("Location");
-            if (!isRedirect(status) || location == null) {
-                return connection;
+            Response response = client.newCall(request.build()).execute();
+            String location = response.header("Location");
+            if (!isRedirect(response.code()) || location == null) {
+                return response;
             }
-            connection.disconnect();
+            response.close();
             current = resolveRedirect(current, location);
         }
         throw new IOException("Too many redirects");
