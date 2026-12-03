@@ -152,8 +152,8 @@
     <!-- About screen — reusing the reference preference strings verbatim -->
     <string name="preferences_app_version">Version</string>
     <string name="preferences_app_license">License</string>
-    <string name="preference_app_source_code">Source Code</string>
-    <string name="preference_app_source_code_summary">Check the Github repository and the README</string>
+    <string name="preference_app_source_code">Source code</string>
+    <string name="preference_app_source_code_summary">Check the GitHub repository and the README</string>
     <string name="preference_support">Support the developer</string>
     <string name="preference_support_summary">If you enjoy using FeedIt, you can support its development</string>
     <string name="preference_app_author">Author</string>
@@ -170,9 +170,9 @@
     <string name="article_date_time">%1$s, %2$s</string>
     <string name="article_unavailable">This article is no longer available.</string>
     <string name="label_sync_wifi_only_title">Sync on Wi-Fi only</string>
-    <string name="label_sync_wifi_only_subtitle">Only sync automatically over Wi-Fi. You can still refresh manually anytime, on any connection.</string>
+    <string name="label_sync_wifi_only_subtitle">Applies to automatic syncs only</string>
     <string name="label_notifications_master_title">New article notifications</string>
-    <string name="label_notifications_master_subtitle">Turn this off to silence new-article notifications everywhere, even for feeds you\'ve turned them on for individually.</string>
+    <string name="label_notifications_master_subtitle">Turn off to silence every feed</string>
     <string name="label_appearance">Appearance</string>
     <string name="label_startup_page">Startup page</string>
     <string name="label_sync">Sync</string>
