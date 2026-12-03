@@ -2,6 +2,7 @@ package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
 import android.text.Spanned;
+import android.text.SpannedString;
 
 import androidx.annotation.NonNull;
 import androidx.core.text.HtmlCompat;
@@ -55,7 +56,8 @@ public class ArticleViewModel extends AndroidViewModel {
 
     /** Picks the HTML to show: full content when present, otherwise the summary. */
     static String htmlOf(Article article) {
-        return article.getContent() != null ? article.getContent() : article.getSummary();
+        String content = article.getContent();
+        return content != null && !content.trim().isEmpty() ? content : article.getSummary();
     }
 
     @Override
@@ -100,8 +102,13 @@ public class ArticleViewModel extends AndroidViewModel {
     }
 
     private void renderContent(Article loaded, int generation) {
-        String html = loaded != null ? htmlOf(loaded) : null;
+        if (loaded == null) {
+            return;
+        }
+        String html = htmlOf(loaded);
         if (html == null) {
+            // Empty, not null: null means the text is still loading.
+            renderedContent.setValue(new SpannedString(""));
             return;
         }
         float density = getApplication().getResources().getDisplayMetrics().density;
