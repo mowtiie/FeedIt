@@ -17,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.view.MenuProvider;
 import androidx.fragment.app.Fragment;
@@ -153,7 +154,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             viewModel.selectFeed(feedId);
             String title = getArguments() != null ? getArguments().getString(ARG_FEED_TITLE) : null;
             if (title != null) {
-                requireActivity().setTitle(title);
+                // Activity.setTitle is ignored once NavigationUI has set the action bar title.
+                ((AppCompatActivity) requireActivity()).getSupportActionBar().setTitle(title);
             }
         } else {
             viewModel.selectAll();
