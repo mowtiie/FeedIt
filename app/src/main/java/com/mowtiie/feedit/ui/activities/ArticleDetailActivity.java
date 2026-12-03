@@ -32,6 +32,7 @@ import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.databinding.ActivityArticleDetailBinding;
 import com.mowtiie.feedit.model.Article;
 import com.mowtiie.feedit.ui.viewmodel.ArticleViewModel;
+import com.mowtiie.feedit.util.ArticleImageReflow;
 import com.mowtiie.feedit.util.ArticleNavigation;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleUiState;
@@ -110,9 +111,10 @@ public class ArticleDetailActivity extends FeedItActivity {
         viewModel.getArticle().observe(this, this::renderArticle);
         viewModel.getFeedName().observe(this, name -> renderByline());
         viewModel.getRenderedContent().observe(this, this::renderContent);
+        ArticleImageReflow imageReflow = new ArticleImageReflow(binding.scrollContent, binding.textContent);
         viewModel.getImageLoadTick().observe(this, tick -> {
             if (tick > 0) {
-                binding.textContent.setText(binding.textContent.getText());
+                imageReflow.reflow();
             }
         });
     }
