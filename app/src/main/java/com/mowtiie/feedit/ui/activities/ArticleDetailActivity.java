@@ -11,11 +11,11 @@ import android.text.method.LinkMovementMethod;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.MenuItem;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -27,6 +27,7 @@ import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+import com.google.android.material.behavior.HideViewOnScrollBehavior;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.databinding.ActivityArticleDetailBinding;
 import com.mowtiie.feedit.model.Article;
@@ -94,10 +95,17 @@ public class ArticleDetailActivity extends FeedItActivity {
 
         binding.textContent.setMovementMethod(LinkMovementMethod.getInstance());
         applyReaderTextSize();
-        setupNavigationBar();
+        setupActionBar();
         binding.buttonOpenEmptyArticle.setOnClickListener(v -> openInBrowser());
         binding.scrollContent.setOnScrollChangeListener(
-                (NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> updateBarTitle());
+                (NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> {
+                    updateBarTitle();
+                    // Next is wanted at the end of an article, so bring the bar back there.
+                    // Posted so it runs after the bar has reacted to this same scroll.
+                    if (y > oldY && !v.canScrollVertically(1)) {
+                        binding.barArticleActions.post(this::showActionBar);
+                    }
+                });
         viewModel.load(articleId);
         viewModel.getArticle().observe(this, this::renderArticle);
         viewModel.getFeedName().observe(this, name -> renderByline());
@@ -122,31 +130,48 @@ public class ArticleDetailActivity extends FeedItActivity {
         }
     }
 
-    private void setupNavigationBar() {
-        boolean canNavigate = articleIds != null && articleIds.length > 1;
-        binding.barArticleNavigation.setVisibility(canNavigate ? View.VISIBLE : View.GONE);
-        if (canNavigate) {
-            // The bar covers the bottom inset, and the text ends above the bar.
-            InsetsUtil.applySideInsets(binding.scrollContent);
-        } else {
-            InsetsUtil.applyEdgeToEdgeInsets(binding.appBarLayout, binding.scrollContent);
-        }
+    private void setupActionBar() {
+        InsetsUtil.applySideInsets(binding.scrollContent);
+        int stepVisibility = articleIds != null && articleIds.length > 1 ? View.VISIBLE : View.GONE;
+        binding.buttonPreviousArticle.setVisibility(stepVisibility);
+        binding.buttonNextArticle.setVisibility(stepVisibility);
+
         binding.buttonPreviousArticle.setOnClickListener(v -> step(-1));
+        binding.buttonStar.setOnClickListener(v -> viewModel.toggleStarred());
+        binding.buttonOpenBrowser.setOnClickListener(v -> openInBrowser());
+        binding.buttonShare.setOnClickListener(v -> shareArticle());
         binding.buttonNextArticle.setOnClickListener(v -> step(1));
-        ViewCompat.setOnApplyWindowInsetsListener(binding.barArticleNavigation, (v, windowInsets) -> {
+        for (View button : new View[]{binding.buttonPreviousArticle, binding.buttonStar,
+                binding.buttonOpenBrowser, binding.buttonShare, binding.buttonNextArticle}) {
+            TooltipCompat.setTooltipText(button, button.getContentDescription());
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.barArticleActions, (v, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), v.getPaddingTop() + bars.bottom);
             return windowInsets;
         });
-        // Keep the last lines of text clear of the bar.
-        binding.barArticleNavigation.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) binding.scrollContent.getLayoutParams();
-            int height = v.getVisibility() == View.VISIBLE ? bottom - top : 0;
-            if (params.bottomMargin != height) {
-                params.bottomMargin = height;
-                binding.scrollContent.setLayoutParams(params);
+        // Text scrolls under the bar, which slides away; the padding lets the last lines clear it.
+        binding.barArticleActions.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            View content = binding.scrollContent;
+            int height = bottom - top;
+            if (content.getPaddingBottom() != height) {
+                v.post(() -> content.setPadding(content.getPaddingLeft(), content.getPaddingTop(),
+                        content.getPaddingRight(), height));
             }
         });
+    }
+
+    private void showActionBar() {
+        HideViewOnScrollBehavior.from(binding.barArticleActions).slideIn(binding.barArticleActions);
+    }
+
+    private void updateStarButton(boolean starred) {
+        String label = getString(starred ? R.string.action_unstar : R.string.action_star);
+        binding.buttonStar.setIconResource(starred ? R.drawable.ic_star_filled : R.drawable.ic_star_outlined);
+        binding.buttonStar.setSelected(starred);
+        binding.buttonStar.setContentDescription(label);
+        TooltipCompat.setTooltipText(binding.buttonStar, label);
     }
 
     private void updateNavigationButtons() {
@@ -161,7 +186,10 @@ public class ArticleDetailActivity extends FeedItActivity {
             return;
         }
         currentArticleId = target;
+        // A fling still coasting would otherwise carry on into the next article.
+        binding.scrollContent.fling(0);
         binding.scrollContent.scrollTo(0, 0);
+        showActionBar();
         viewModel.load(target, true);
     }
 
@@ -178,6 +206,10 @@ public class ArticleDetailActivity extends FeedItActivity {
         binding.textTitle.setText(title);
         binding.textTitle.setVisibility(title.isEmpty() ? View.GONE : View.VISIBLE);
         updateBarTitle();
+        updateStarButton(article.isStarred());
+        boolean hasLink = article.getLink() != null && !article.getLink().isEmpty();
+        binding.buttonOpenBrowser.setEnabled(hasLink);
+        binding.buttonShare.setEnabled(hasLink);
 
         bindHeroImage(article.getImageUrl());
 
@@ -271,9 +303,6 @@ public class ArticleDetailActivity extends FeedItActivity {
     public boolean onPrepareOptionsMenu(Menu menu) {
         Article article = viewModel.getArticle().getValue();
         if (article != null) {
-            menu.findItem(R.id.action_star).setIcon(article.isStarred()
-                    ? R.drawable.ic_star_filled
-                    : R.drawable.ic_star_outlined);
             menu.findItem(R.id.action_toggle_read).setTitle(article.isRead()
                     ? R.string.action_mark_unread
                     : R.string.action_mark_read);
@@ -287,17 +316,8 @@ public class ArticleDetailActivity extends FeedItActivity {
         if (id == android.R.id.home) {
             finish();
             return true;
-        } else if (id == R.id.action_star) {
-            viewModel.toggleStarred();
-            return true;
         } else if (id == R.id.action_toggle_read) {
             viewModel.toggleRead();
-            return true;
-        } else if (id == R.id.action_share) {
-            shareArticle();
-            return true;
-        } else if (id == R.id.action_open_browser) {
-            openInBrowser();
             return true;
         }
         return super.onOptionsItemSelected(item);
