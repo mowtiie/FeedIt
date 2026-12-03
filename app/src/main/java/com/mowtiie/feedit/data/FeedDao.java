@@ -152,6 +152,13 @@ public class FeedDao {
         db.update("feeds", values, "id = ?", new String[]{String.valueOf(feedId)});
     }
 
+    /** Sets how every feed opens its articles; returns the number of feeds. */
+    public int setOpenModeForAll(int openMode) {
+        ContentValues values = new ContentValues();
+        values.put("open_mode", openMode);
+        return dbHelper.getWritableDatabase().update("feeds", values, null, null);
+    }
+
     public void setNotifyNew(long feedId, boolean enabled) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues values = new ContentValues();
