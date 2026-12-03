@@ -59,6 +59,11 @@
         <item name="fontFamily">serif</item>
     </style>
 
+    <style name="TextAppearance.FeedIt.ArticleTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+    </style>
+
     <style name="Widget.FeedIt.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="titleTextAppearance">@style/TextAppearance.FeedIt.ToolbarTitle</item>
     </style>
