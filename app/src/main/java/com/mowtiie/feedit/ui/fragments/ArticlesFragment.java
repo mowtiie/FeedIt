@@ -66,7 +66,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public static final String SCOPE_FEED = "feed";
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
-    private static final int FAB_CLEARANCE_DP = 88;
+    /** Room under the list for the two stacked buttons (56 + 16 + 56 + 16) plus a little air. */
+    private static final int FAB_CLEARANCE_DP = 152;
     /** Ask for the next page when this few rows remain below the last visible one. */
     private static final int LOAD_MORE_THRESHOLD = 20;
 
@@ -257,8 +258,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
 
                     @Override
                     public void onError(Exception e) {
-                        Snackbar.make(requireView(),
-                                getString(R.string.error_tag_create_failed, e.getMessage()),
+                        snackbar(getString(R.string.error_tag_create_failed, e.getMessage()),
                                 Snackbar.LENGTH_SHORT).show();
                     }
                 }));
@@ -312,8 +312,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                         binding.swipeRefresh.setRefreshing(false);
                         viewModel.refresh();
                         if (failedFeeds > 0) {
-                            Snackbar.make(binding.getRoot(),
-                                            getResources().getQuantityString(R.plurals.snackbar_refresh_failed, failedFeeds, failedFeeds),
+                            snackbar(getResources().getQuantityString(R.plurals.snackbar_refresh_failed, failedFeeds, failedFeeds),
                                             Snackbar.LENGTH_LONG)
                                     .setAction(R.string.action_details, v ->
                                             NavHostFragment.findNavController(this).navigate(R.id.feedsFragment))
@@ -330,8 +329,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                 if (binding == null) {
                     return;
                 }
-                Snackbar.make(binding.getRoot(),
-                        getResources().getQuantityString(R.plurals.opml_imported, count, count),
+                snackbar(getResources().getQuantityString(R.plurals.opml_imported, count, count),
                         Snackbar.LENGTH_LONG).show();
                 if (count > 0) {
                     syncWasRunning = true;
@@ -345,8 +343,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                 if (binding == null) {
                     return;
                 }
-                Snackbar.make(binding.getRoot(),
-                        getString(R.string.opml_import_failed, e.getMessage()),
+                snackbar(getString(R.string.opml_import_failed, e.getMessage()),
                         Snackbar.LENGTH_LONG).show();
             }
         });
@@ -510,13 +507,30 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         }
     }
 
+    /** A Snackbar that sits above the topmost visible button instead of underneath the stack. */
+    private Snackbar snackbar(CharSequence text, int duration) {
+        View anchor = binding.fabMarkAllRead.getVisibility() == View.VISIBLE ? binding.fabMarkAllRead : addButtonOrStack();
+        return Snackbar.make(binding.getRoot(), text, duration).setAnchorView(anchor);
+    }
+
+    /**
+     * The anchor for a Snackbar that appears while mark-all-read is on its way out: the add button,
+     * so the Snackbar doesn't stay high above where the stack ends up. A single feed has no add
+     * button, so fall back to the whole stack.
+     */
+    private View addButtonOrStack() {
+        return binding.fabAdd.getVisibility() == View.VISIBLE ? binding.fabAdd : binding.fabMenuContainer;
+    }
+
     private void showMarkedReadSnackbar(List<Long> markedIds) {
         if (markedIds.isEmpty()) {
             return;
         }
+        // Marking everything read hides the mark-all-read button, so anchor to what stays.
         Snackbar.make(binding.getRoot(),
                         getResources().getQuantityString(R.plurals.snackbar_marked_read, markedIds.size(), markedIds.size()),
                         Snackbar.LENGTH_LONG)
+                .setAnchorView(addButtonOrStack())
                 .setAction(R.string.action_undo, v -> viewModel.markUnread(markedIds))
                 .show();
     }
