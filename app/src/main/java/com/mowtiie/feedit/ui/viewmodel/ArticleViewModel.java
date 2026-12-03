@@ -134,7 +134,10 @@ public class ArticleViewModel extends AndroidViewModel {
 
             @Override
             public void onError(Exception e) {
-                article.setValue(null);
+                if (generation == loadGeneration.get()) {
+                    article.setValue(null);
+                    renderContent(null, generation);
+                }
             }
         });
     }
@@ -157,6 +160,8 @@ public class ArticleViewModel extends AndroidViewModel {
 
     private void renderContent(Article loaded, int generation) {
         if (loaded == null) {
+            // Nothing is coming; empty ends the loading state.
+            renderedContent.setValue(new SpannedString(""));
             return;
         }
         String html = htmlOf(loaded);
