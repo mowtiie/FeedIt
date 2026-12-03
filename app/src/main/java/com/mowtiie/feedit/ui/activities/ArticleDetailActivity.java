@@ -19,6 +19,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.bumptech.glide.Glide;
@@ -75,6 +76,8 @@ public class ArticleDetailActivity extends FeedItActivity {
         setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            // The title is in the article; the bar shows it only once that has scrolled away.
+            getSupportActionBar().setTitle("");
         }
 
         viewModel = new ViewModelProvider(this).get(ArticleViewModel.class);
@@ -93,8 +96,11 @@ public class ArticleDetailActivity extends FeedItActivity {
         applyReaderTextSize();
         setupNavigationBar();
         binding.buttonOpenEmptyArticle.setOnClickListener(v -> openInBrowser());
+        binding.scrollContent.setOnScrollChangeListener(
+                (NestedScrollView.OnScrollChangeListener) (v, x, y, oldX, oldY) -> updateBarTitle());
         viewModel.load(articleId);
         viewModel.getArticle().observe(this, this::renderArticle);
+        viewModel.getFeedName().observe(this, name -> renderByline());
         viewModel.getRenderedContent().observe(this, this::renderContent);
         viewModel.getImageLoadTick().observe(this, tick -> {
             if (tick > 0) {
@@ -156,7 +162,6 @@ public class ArticleDetailActivity extends FeedItActivity {
         }
         currentArticleId = target;
         binding.scrollContent.scrollTo(0, 0);
-        binding.appBarLayout.setExpanded(true, false);
         viewModel.load(target, true);
     }
 
@@ -167,26 +172,16 @@ public class ArticleDetailActivity extends FeedItActivity {
 
         currentArticleId = article.getId();
         updateNavigationButtons();
-        if (article.getTitle() != null) {
-            setTitle(article.getTitle());
-            binding.collapsingToolbar.setTitle(article.getTitle());
-        }
+        String title = article.getTitle() != null ? article.getTitle() : "";
+        // The window title, for accessibility and the recents screen.
+        setTitle(title);
+        binding.textTitle.setText(title);
+        binding.textTitle.setVisibility(title.isEmpty() ? View.GONE : View.VISIBLE);
+        updateBarTitle();
 
         bindHeroImage(article.getImageUrl());
 
-        StringBuilder meta = new StringBuilder();
-        if (article.getAuthor() != null && !article.getAuthor().isEmpty()) {
-            meta.append(article.getAuthor());
-        }
-        if (article.getPublishedAt() != null) {
-            String date = DateFormat.getDateInstance(DateFormat.MEDIUM)
-                    .format(new Date(article.getPublishedAt()));
-            if (meta.length() > 0) {
-                meta.append(" · ");
-            }
-            meta.append(date);
-        }
-        binding.textMeta.setText(meta.toString());
+        renderByline();
 
         invalidateOptionsMenu();
     }
@@ -201,6 +196,45 @@ public class ArticleDetailActivity extends FeedItActivity {
         Article article = viewModel.getArticle().getValue();
         boolean hasLink = article != null && article.getLink() != null && !article.getLink().isEmpty();
         binding.buttonOpenEmptyArticle.setVisibility(hasLink ? View.VISIBLE : View.GONE);
+    }
+
+    /** Feed name on its own line, then author and date. */
+    private void renderByline() {
+        Article article = viewModel.getArticle().getValue();
+        if (article == null) {
+            return;
+        }
+        String feedName = viewModel.getFeedName().getValue();
+        boolean hasFeedName = feedName != null && !feedName.isEmpty();
+        binding.textFeedName.setText(feedName);
+        binding.textFeedName.setVisibility(hasFeedName ? View.VISIBLE : View.GONE);
+
+        StringBuilder meta = new StringBuilder();
+        String author = article.getAuthor();
+        // Channels and personal blogs often name the author after the feed; don't say it twice.
+        if (author != null && !author.isEmpty() && !author.equalsIgnoreCase(feedName)) {
+            meta.append(author);
+        }
+        if (article.getPublishedAt() != null) {
+            String date = DateFormat.getDateInstance(DateFormat.MEDIUM)
+                    .format(new Date(article.getPublishedAt()));
+            if (meta.length() > 0) {
+                meta.append(" · ");
+            }
+            meta.append(date);
+        }
+        binding.textMeta.setText(meta.toString());
+        binding.textMeta.setVisibility(meta.length() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Shows the title in the top bar only while the one in the article is scrolled out of view. */
+    private void updateBarTitle() {
+        if (getSupportActionBar() == null) {
+            return;
+        }
+        boolean scrolledPast = binding.textTitle.getBottom() > 0
+                && binding.scrollContent.getScrollY() >= binding.textTitle.getBottom();
+        getSupportActionBar().setTitle(scrolledPast ? binding.textTitle.getText() : "");
     }
 
     private void bindHeroImage(String imageUrl) {

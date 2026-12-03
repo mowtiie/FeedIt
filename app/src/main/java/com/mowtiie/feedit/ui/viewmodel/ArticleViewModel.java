@@ -15,6 +15,7 @@ import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.Article;
+import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.util.GlideImageGetter;
 
 import java.util.concurrent.ExecutorService;
@@ -27,6 +28,7 @@ public class ArticleViewModel extends AndroidViewModel {
 
     private final FeedRepository repository;
     private final MutableLiveData<Article> article = new MutableLiveData<>();
+    private final MutableLiveData<String> feedName = new MutableLiveData<>();
     private final MutableLiveData<Spanned> renderedContent = new MutableLiveData<>();
     private final MutableLiveData<Integer> imageLoadTick = new MutableLiveData<>(0);
     private final ExecutorService renderExecutor = Executors.newSingleThreadExecutor();
@@ -44,6 +46,11 @@ public class ArticleViewModel extends AndroidViewModel {
 
     public LiveData<Article> getArticle() {
         return article;
+    }
+
+    /** The name of the current article's feed; null until it is known. */
+    public LiveData<String> getFeedName() {
+        return feedName;
     }
 
     public LiveData<Spanned> getRenderedContent() {
@@ -93,6 +100,7 @@ public class ArticleViewModel extends AndroidViewModel {
             imageGetter = null;
         }
         renderedContent.setValue(null);
+        feedName.setValue(null);
         repository.getArticleById(articleId, new RepositoryCallback<Article>() {
             @Override
             public void onComplete(Article result) {
@@ -105,11 +113,30 @@ public class ArticleViewModel extends AndroidViewModel {
                 }
                 article.setValue(result);
                 renderContent(result, generation);
+                if (result != null) {
+                    loadFeedName(result.getFeedId(), generation);
+                }
             }
 
             @Override
             public void onError(Exception e) {
                 article.setValue(null);
+            }
+        });
+    }
+
+    private void loadFeedName(long feedId, int generation) {
+        repository.getFeedById(feedId, new RepositoryCallback<Feed>() {
+            @Override
+            public void onComplete(Feed feed) {
+                if (generation == loadGeneration.get() && feed != null) {
+                    feedName.setValue(feed.getTitle());
+                }
+            }
+
+            @Override
+            public void onError(Exception e) {
+                // The article still reads without its feed's name.
             }
         });
     }
