@@ -167,6 +167,7 @@
     <string name="article_no_content">This article has no text in the feed.</string>
     <string name="article_loading">Loading article</string>
     <string name="action_text_size">Text size</string>
+    <string name="article_date_time">%1$s, %2$s</string>
     <string name="article_unavailable">This article is no longer available.</string>
     <string name="label_sync_wifi_only_title">Sync on Wi-Fi only</string>
     <string name="label_sync_wifi_only_subtitle">Only sync automatically over Wi-Fi. You can still refresh manually anytime, on any connection.</string>

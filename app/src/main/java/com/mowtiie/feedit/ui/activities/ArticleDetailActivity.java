@@ -266,8 +266,11 @@ public class ArticleDetailActivity extends FeedItActivity {
             meta.append(author);
         }
         if (article.getPublishedAt() != null) {
-            String date = DateFormat.getDateInstance(DateFormat.MEDIUM)
-                    .format(new Date(article.getPublishedAt()));
+            Date published = new Date(article.getPublishedAt());
+            // The time format follows the phone's 12 or 24-hour setting.
+            String date = getString(R.string.article_date_time,
+                    DateFormat.getDateInstance(DateFormat.MEDIUM).format(published),
+                    android.text.format.DateFormat.getTimeFormat(this).format(published));
             if (meta.length() > 0) {
                 meta.append(" · ");
             }
