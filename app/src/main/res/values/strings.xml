@@ -243,4 +243,15 @@
     <string name="hint_search_tags">Search tags</string>
     <string name="empty_state_no_matching_tags">No matching tags</string>
     <string name="sort_recently_added">Recently added</string>
+    <string name="label_apply_open_mode_title">Apply to existing feeds</string>
+    <string name="label_apply_open_mode_subtitle">Use the choice above for every feed you already have</string>
+    <string name="dialog_apply_open_mode_title">Apply to all feeds?</string>
+    <string name="dialog_apply_open_mode_in_app">All feeds will open articles in the app. This replaces each feed\'s own choice.</string>
+    <string name="dialog_apply_open_mode_browser">All feeds will open articles in the browser. This replaces each feed\'s own choice.</string>
+    <string name="action_apply">Apply</string>
+    <plurals name="open_mode_applied">
+        <item quantity="one">Updated %d feed</item>
+        <item quantity="other">Updated %d feeds</item>
+    </plurals>
+    <string name="open_mode_apply_failed">Couldn\'t update feeds: %1$s</string>
 </resources>

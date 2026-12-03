@@ -155,6 +155,11 @@ public class FeedRepository {
         });
     }
 
+    public void setOpenModeForAllFeeds(int openMode, RepositoryCallback<Integer> callback) {
+        executor.execute(() -> runCallback(() -> feedDao.setOpenModeForAll(openMode),
+                callback, this::loadFeedsWithTags));
+    }
+
     public void getFeedById(long feedId, RepositoryCallback<Feed> callback) {
         executor.execute(() -> runCallback(() -> feedDao.getFeedById(feedId), callback));
     }

@@ -143,6 +143,7 @@ public class SettingsFragment extends Fragment {
         binding.rowSyncFrequency.setOnClickListener(v -> showSyncFrequencyDialog());
         binding.rowRetention.setOnClickListener(v -> showRetentionDialog());
         binding.rowDefaultOpenMode.setOnClickListener(v -> showDefaultOpenModeDialog());
+        binding.rowApplyOpenMode.setOnClickListener(v -> showApplyOpenModeDialog());
         binding.rowReaderTextSize.setOnClickListener(v -> showReaderTextSizeDialog());
         binding.rowBatteryOptimization.setOnClickListener(v -> handleBatteryOptimizationClick());
 
@@ -269,7 +270,7 @@ public class SettingsFragment extends Fragment {
             binding.buttonExportOpml.setEnabled(!busy);
         });
 
-        viewModel.getOpmlMessage().observe(getViewLifecycleOwner(), message -> {
+        viewModel.getStatusMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
                 Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
             }
@@ -359,6 +360,19 @@ public class SettingsFragment extends Fragment {
                     viewModel.setDefaultOpenMode(which == 1 ? Feed.OPEN_MODE_BROWSER : Feed.OPEN_MODE_IN_APP);
                     dialog.dismiss();
                 })
+                .show();
+    }
+
+    private void showApplyOpenModeDialog() {
+        Integer mode = viewModel.getDefaultOpenMode().getValue();
+        boolean browser = mode != null && mode == Feed.OPEN_MODE_BROWSER;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.dialog_apply_open_mode_title)
+                .setMessage(browser
+                        ? R.string.dialog_apply_open_mode_browser
+                        : R.string.dialog_apply_open_mode_in_app)
+                .setPositiveButton(R.string.action_apply, (dialog, which) -> viewModel.applyDefaultOpenModeToAllFeeds())
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
