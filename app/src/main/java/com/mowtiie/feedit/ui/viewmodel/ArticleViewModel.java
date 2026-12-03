@@ -175,6 +175,7 @@ public class ArticleViewModel extends AndroidViewModel {
                 () -> imageLoadTick.setValue(imageLoadTick.getValue() + 1));
         imageGetter = getter;
         renderExecutor.execute(() -> {
+            getter.reserveSizesFrom(html);
             Spanned spanned = toSpanned(html, getter, bulletGap);
             if (generation == loadGeneration.get()) {
                 renderedContent.postValue(spanned);
