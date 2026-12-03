@@ -1,6 +1,7 @@
 package com.mowtiie.feedit.ui.viewmodel;
 
 import android.app.Application;
+import android.text.Html;
 import android.text.Spanned;
 import android.text.SpannedString;
 
@@ -58,6 +59,18 @@ public class ArticleViewModel extends AndroidViewModel {
     static String htmlOf(Article article) {
         String content = article.getContent();
         return content != null && !content.trim().isEmpty() ? content : article.getSummary();
+    }
+
+    /** Leaves a blank line between paragraphs, headings and quotes; list items stay together. */
+    static Spanned toSpanned(String html, Html.ImageGetter getter) {
+        Spanned spanned = HtmlCompat.fromHtml(html,
+                HtmlCompat.FROM_HTML_SEPARATOR_LINE_BREAK_LIST_ITEM, getter, null);
+        // The last block's separator would only add empty space under the article.
+        int end = spanned.length();
+        while (end > 0 && spanned.charAt(end - 1) == '\n') {
+            end--;
+        }
+        return end == spanned.length() ? spanned : (Spanned) spanned.subSequence(0, end);
     }
 
     @Override
@@ -118,7 +131,7 @@ public class ArticleViewModel extends AndroidViewModel {
                 () -> imageLoadTick.setValue(imageLoadTick.getValue() + 1));
         imageGetter = getter;
         renderExecutor.execute(() -> {
-            Spanned spanned = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT, getter, null);
+            Spanned spanned = toSpanned(html, getter);
             if (generation == loadGeneration.get()) {
                 renderedContent.postValue(spanned);
             }
