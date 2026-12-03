@@ -197,14 +197,17 @@
     <string name="option_sync_12hours">Every 12 hours</string>
     <string name="label_notifications">Notifications</string>
     <string name="label_contrast">Contrast</string>
-    <string name="option_contrast_standard">Standard</string>
+    <string name="option_contrast_standard">Default</string>
     <string name="option_contrast_medium">Medium</string>
     <string name="option_contrast_high">High</string>
     <string name="label_dynamic_colors_title">Dynamic colors</string>
-    <string name="label_dynamic_colors_subtitle">Match the app\'s colors to your wallpaper. Needs Android 12 or newer.</string>
+    <string name="label_dynamic_colors_subtitle">Match the app\'s colors to your wallpaper</string>
 
     <!-- Article layout style picker -->
-    <string name="label_article_display">Article display</string>
+    <string name="label_article_list">Article list</string>
+    <string name="label_reading">Reading</string>
+    <string name="label_theme">Theme</string>
+    <string name="label_backup_subtitle">Save or restore your feed list (OPML)</string>
     <string name="label_article_layout_title">Article layout</string>
     <string name="dialog_article_layout_title">Article layout</string>
     <string name="option_layout_list">List</string>
@@ -214,7 +217,7 @@
     <string name="option_dark_system">Auto</string>
     <string name="option_dark_light">Light</string>
     <string name="option_dark_dark">Dark</string>
-    <string name="label_feeds_backup">Opml Backup</string>
+    <string name="label_feeds_backup">Backup</string>
     <string name="action_import">Import</string>
     <string name="action_export">Export</string>
     <string name="action_import_opml">Import OPML</string>

@@ -23,6 +23,9 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.color.DynamicColors;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -91,6 +94,14 @@ public class SettingsFragment extends Fragment {
         bindSwitchRow(binding.rowWifiOnly, binding.switchWifiOnly);
         bindSwitchRow(binding.rowNotifications, binding.switchNotifications);
         bindSwitchRow(binding.rowDynamicColors, binding.switchDynamicColors);
+        // Only Android 12 and newer can take colors from the wallpaper.
+        int dynamicVisibility = DynamicColors.isDynamicColorAvailable() ? View.VISIBLE : View.GONE;
+        binding.rowDynamicColors.setVisibility(dynamicVisibility);
+        binding.dividerDynamicColors.setVisibility(dynamicVisibility);
+        binding.rowStartupPage.setOnClickListener(v -> showStartupPageDialog());
+        // Shade alone doesn't say which button is selected, so it also gets a checkmark.
+        binding.toggleDarkMode.addOnButtonCheckedListener((group, id, checked) -> showCheckmarks(group));
+        binding.toggleContrast.addOnButtonCheckedListener((group, id, checked) -> showCheckmarks(group));
         binding.switchWifiOnly.setOnCheckedChangeListener((button, checked) -> viewModel.setWifiOnly(checked));
         binding.switchNotifications.setOnCheckedChangeListener(
                 (button, checked) -> viewModel.setNotificationsEnabled(checked));
@@ -108,19 +119,6 @@ public class SettingsFragment extends Fragment {
                 mode = "system";
             }
             viewModel.setDarkMode(mode);
-        });
-
-        binding.toggleStartupPage.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) {
-                return;
-            }
-            String page;
-            if (checkedId == R.id.button_startup_starred) {
-                page = PrefsKeys.STARTUP_PAGE_STARRED;
-            } else {
-                page = PrefsKeys.STARTUP_PAGE_ALL;
-            }
-            viewModel.setStartupPage(page);
         });
 
         binding.toggleContrast.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
@@ -184,6 +182,34 @@ public class SettingsFragment extends Fragment {
                 info.setChecked(toggle.isChecked());
             }
         });
+    }
+
+    private static void showCheckmarks(MaterialButtonToggleGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            MaterialButton button = (MaterialButton) group.getChildAt(i);
+            if (button.isChecked()) {
+                button.setIconResource(R.drawable.ic_check);
+            } else {
+                button.setIcon(null);
+            }
+        }
+    }
+
+    private String startupPageName(String page) {
+        return getString(PrefsKeys.STARTUP_PAGE_STARRED.equals(page) ? R.string.nav_starred : R.string.nav_all);
+    }
+
+    private void showStartupPageDialog() {
+        String[] values = {PrefsKeys.STARTUP_PAGE_ALL, PrefsKeys.STARTUP_PAGE_STARRED};
+        String[] labels = {getString(R.string.nav_all), getString(R.string.nav_starred)};
+        int checked = PrefsKeys.STARTUP_PAGE_STARRED.equals(viewModel.getStartupPage().getValue()) ? 1 : 0;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.label_startup_page)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    viewModel.setStartupPage(values[which]);
+                    dialog.dismiss();
+                })
+                .show();
     }
 
     private void onVersionClicked() {
@@ -261,15 +287,8 @@ public class SettingsFragment extends Fragment {
             binding.toggleDarkMode.check(id);
         });
 
-        viewModel.getStartupPage().observe(getViewLifecycleOwner(), page -> {
-            int id;
-            if (PrefsKeys.STARTUP_PAGE_STARRED.equals(page)) {
-                id = R.id.button_startup_starred;
-            } else {
-                id = R.id.button_startup_all;
-            }
-            binding.toggleStartupPage.check(id);
-        });
+        viewModel.getStartupPage().observe(getViewLifecycleOwner(), page ->
+                binding.textStartupPageValue.setText(startupPageName(page)));
 
         viewModel.getContrastLevel().observe(getViewLifecycleOwner(), level -> {
             int id;
