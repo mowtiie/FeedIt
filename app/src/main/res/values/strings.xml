@@ -152,8 +152,8 @@
     <!-- About screen — reusing the reference preference strings verbatim -->
     <string name="preferences_app_version">Version</string>
     <string name="preferences_app_license">License</string>
-    <string name="preference_app_source_code">Source Code</string>
-    <string name="preference_app_source_code_summary">Check the Github repository and the README</string>
+    <string name="preference_app_source_code">Source code</string>
+    <string name="preference_app_source_code_summary">Check the GitHub repository and the README</string>
     <string name="preference_support">Support the developer</string>
     <string name="preference_support_summary">If you enjoy using FeedIt, you can support its development</string>
     <string name="preference_app_author">Author</string>
@@ -170,9 +170,9 @@
     <string name="article_date_time">%1$s, %2$s</string>
     <string name="article_unavailable">This article is no longer available.</string>
     <string name="label_sync_wifi_only_title">Sync on Wi-Fi only</string>
-    <string name="label_sync_wifi_only_subtitle">Only sync automatically over Wi-Fi. You can still refresh manually anytime, on any connection.</string>
+    <string name="label_sync_wifi_only_subtitle">Applies to automatic syncs only</string>
     <string name="label_notifications_master_title">New article notifications</string>
-    <string name="label_notifications_master_subtitle">Turn this off to silence new-article notifications everywhere, even for feeds you\'ve turned them on for individually.</string>
+    <string name="label_notifications_master_subtitle">Turn off to silence every feed</string>
     <string name="label_appearance">Appearance</string>
     <string name="label_startup_page">Startup page</string>
     <string name="label_sync">Sync</string>
@@ -197,14 +197,17 @@
     <string name="option_sync_12hours">Every 12 hours</string>
     <string name="label_notifications">Notifications</string>
     <string name="label_contrast">Contrast</string>
-    <string name="option_contrast_standard">Standard</string>
+    <string name="option_contrast_standard">Default</string>
     <string name="option_contrast_medium">Medium</string>
     <string name="option_contrast_high">High</string>
     <string name="label_dynamic_colors_title">Dynamic colors</string>
-    <string name="label_dynamic_colors_subtitle">Match the app\'s colors to your wallpaper. Needs Android 12 or newer.</string>
+    <string name="label_dynamic_colors_subtitle">Match the app\'s colors to your wallpaper</string>
 
     <!-- Article layout style picker -->
-    <string name="label_article_display">Article display</string>
+    <string name="label_article_list">Article list</string>
+    <string name="label_reading">Reading</string>
+    <string name="label_theme">Theme</string>
+    <string name="label_backup_subtitle">Save or restore your feed list (OPML)</string>
     <string name="label_article_layout_title">Article layout</string>
     <string name="dialog_article_layout_title">Article layout</string>
     <string name="option_layout_list">List</string>
@@ -214,7 +217,7 @@
     <string name="option_dark_system">Auto</string>
     <string name="option_dark_light">Light</string>
     <string name="option_dark_dark">Dark</string>
-    <string name="label_feeds_backup">Opml Backup</string>
+    <string name="label_feeds_backup">Backup</string>
     <string name="action_import">Import</string>
     <string name="action_export">Export</string>
     <string name="action_import_opml">Import OPML</string>
