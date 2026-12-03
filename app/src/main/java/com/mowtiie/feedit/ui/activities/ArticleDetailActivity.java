@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.util.TypedValue;
 import android.view.Menu;
@@ -91,9 +92,10 @@ public class ArticleDetailActivity extends FeedItActivity {
         binding.textContent.setMovementMethod(LinkMovementMethod.getInstance());
         applyReaderTextSize();
         setupNavigationBar();
+        binding.buttonOpenEmptyArticle.setOnClickListener(v -> openInBrowser());
         viewModel.load(articleId);
         viewModel.getArticle().observe(this, this::renderArticle);
-        viewModel.getRenderedContent().observe(this, binding.textContent::setText);
+        viewModel.getRenderedContent().observe(this, this::renderContent);
         viewModel.getImageLoadTick().observe(this, tick -> {
             if (tick > 0) {
                 binding.textContent.setText(binding.textContent.getText());
@@ -187,6 +189,18 @@ public class ArticleDetailActivity extends FeedItActivity {
         binding.textMeta.setText(meta.toString());
 
         invalidateOptionsMenu();
+    }
+
+    /** Shows the article's text, or says there is none. Null means it is still loading. */
+    private void renderContent(Spanned content) {
+        binding.textContent.setText(content);
+        boolean empty = content != null && content.toString().trim().isEmpty();
+        binding.textContent.setVisibility(empty ? View.GONE : View.VISIBLE);
+        binding.layoutNoContent.setVisibility(empty ? View.VISIBLE : View.GONE);
+
+        Article article = viewModel.getArticle().getValue();
+        boolean hasLink = article != null && article.getLink() != null && !article.getLink().isEmpty();
+        binding.buttonOpenEmptyArticle.setVisibility(hasLink ? View.VISIBLE : View.GONE);
     }
 
     private void bindHeroImage(String imageUrl) {
