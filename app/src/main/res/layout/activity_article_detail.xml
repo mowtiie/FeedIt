@@ -27,9 +27,10 @@
         android:clipToPadding="false"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <LinearLayout
+        <com.mowtiie.feedit.util.ReadingColumnLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:orientation="vertical"
             android:padding="20dp">
 
@@ -108,7 +109,7 @@
 
             </LinearLayout>
 
-        </LinearLayout>
+        </com.mowtiie.feedit.util.ReadingColumnLayout>
     </androidx.core.widget.NestedScrollView>
 
     <LinearLayout
@@ -130,6 +131,8 @@
             android:layout_weight="1"
             android:contentDescription="@string/action_previous_article"
             app:icon="@drawable/ic_chevron_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
             app:iconTint="@color/reader_bar_icon" />
 
         <com.google.android.material.button.MaterialButton
@@ -140,6 +143,8 @@
             android:layout_weight="1"
             android:contentDescription="@string/action_star"
             app:icon="@drawable/ic_star_outlined"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
             app:iconTint="@color/reader_bar_icon" />
 
         <com.google.android.material.button.MaterialButton
@@ -150,6 +155,8 @@
             android:layout_weight="1"
             android:contentDescription="@string/action_open_browser"
             app:icon="@drawable/ic_browser"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
             app:iconTint="@color/reader_bar_icon" />
 
         <com.google.android.material.button.MaterialButton
@@ -160,6 +167,8 @@
             android:layout_weight="1"
             android:contentDescription="@string/action_share"
             app:icon="@drawable/ic_share"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
             app:iconTint="@color/reader_bar_icon" />
 
         <com.google.android.material.button.MaterialButton
@@ -170,6 +179,8 @@
             android:layout_weight="1"
             android:contentDescription="@string/action_next_article"
             app:icon="@drawable/ic_chevron_forward"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
             app:iconTint="@color/reader_bar_icon" />
 
     </LinearLayout>
