@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -40,13 +40,17 @@
                     android:orientation="vertical">
 
                     <LinearLayout
+                        android:id="@+id/row_wifi_only"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:layout_marginTop="16dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:minHeight="48dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -71,6 +75,10 @@
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_wifi_only"
+                            android:layout_marginStart="16dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 
@@ -78,8 +86,7 @@
 
                     <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp" />
+                        android:layout_height="wrap_content" />
 
                     <LinearLayout
                         android:id="@+id/row_sync_frequency"
@@ -111,7 +118,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="Every hour" />
 
                         </LinearLayout>
@@ -160,7 +167,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="90 days" />
 
                         </LinearLayout>
@@ -209,6 +216,7 @@
 
                             <com.google.android.material.textview.MaterialTextView
                                 android:id="@+id/text_battery_optimization_value"
+                                android:drawablePadding="8dp"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
@@ -243,7 +251,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -251,13 +259,17 @@
                     android:orientation="vertical">
 
                     <LinearLayout
+                        android:id="@+id/row_notifications"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:layout_marginTop="16dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_vertical"
                         android:minHeight="48dp"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="12dp">
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -282,6 +294,10 @@
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_notifications"
+                            android:layout_marginStart="16dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 
@@ -289,8 +305,7 @@
 
                     <com.google.android.material.divider.MaterialDivider
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp" />
+                        android:layout_height="wrap_content" />
 
                     <LinearLayout
                         android:id="@+id/row_feed_notifications"
@@ -351,7 +366,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/toggle_startup_page"
@@ -394,7 +409,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -431,7 +446,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="Card" />
 
                         </LinearLayout>
@@ -480,7 +495,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="In app" />
 
                         </LinearLayout>
@@ -560,7 +575,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:textAppearance="?attr/textAppearanceBodySmall"
-                                android:textColor="?attr/colorOnSurfaceVariant"
+                                android:textColor="?attr/colorPrimary"
                                 tools:text="Default" />
 
                         </LinearLayout>
@@ -591,7 +606,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -686,6 +701,10 @@
                         android:layout_height="wrap_content" />
 
                     <LinearLayout
+                        android:id="@+id/row_dynamic_colors"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
@@ -717,6 +736,10 @@
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switch_dynamic_colors"
+                            android:layout_marginStart="16dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:importantForAccessibility="no"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 
@@ -738,7 +761,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -798,7 +821,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainerLowest">
+                app:cardBackgroundColor="?attr/colorSurfaceContainer">
 
                 <LinearLayout
                     android:layout_width="match_parent"

@@ -2,25 +2,34 @@ package com.mowtiie.feedit.ui.fragments;
 
 import android.content.Intent;
 import android.content.res.AssetManager;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.mowtiie.feedit.BuildConfig;
 import com.mowtiie.feedit.R;
-import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.databinding.FragmentSettingsBinding;
+import com.mowtiie.feedit.model.Feed;
 import com.mowtiie.feedit.ui.viewmodel.SettingsViewModel;
 import com.mowtiie.feedit.util.BatteryOptimizationHelper;
 import com.mowtiie.feedit.util.BrowserUtil;
@@ -79,6 +88,9 @@ public class SettingsFragment extends Fragment {
     }
 
     private void setupListeners() {
+        bindSwitchRow(binding.rowWifiOnly, binding.switchWifiOnly);
+        bindSwitchRow(binding.rowNotifications, binding.switchNotifications);
+        bindSwitchRow(binding.rowDynamicColors, binding.switchDynamicColors);
         binding.switchWifiOnly.setOnCheckedChangeListener((button, checked) -> viewModel.setWifiOnly(checked));
         binding.switchNotifications.setOnCheckedChangeListener(
                 (button, checked) -> viewModel.setNotificationsEnabled(checked));
@@ -160,6 +172,20 @@ public class SettingsFragment extends Fragment {
         binding.rowAuthor.setOnClickListener(v -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_author)));
     }
 
+    /** The whole row toggles its switch, and screen readers see the row as that switch. */
+    private void bindSwitchRow(View row, MaterialSwitch toggle) {
+        row.setOnClickListener(v -> toggle.toggle());
+        ViewCompat.setAccessibilityDelegate(row, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(toggle.isChecked());
+            }
+        });
+    }
+
     private void onVersionClicked() {
         easterEggCounter++;
         if (easterEggCounter == 7) {
@@ -206,9 +232,17 @@ public class SettingsFragment extends Fragment {
 
     private void updateBatteryOptimizationRow() {
         boolean unrestricted = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(requireContext());
-        binding.textBatteryOptimizationValue.setText(unrestricted
+        TextView value = binding.textBatteryOptimizationValue;
+        value.setText(unrestricted
                 ? R.string.battery_optimization_unrestricted
                 : R.string.battery_optimization_restricted);
+        // Restricted can quietly stop syncing, so it is marked as a warning.
+        int color = MaterialColors.getColor(value, unrestricted
+                ? com.google.android.material.R.attr.colorOnSurfaceVariant
+                : androidx.appcompat.R.attr.colorError);
+        value.setTextColor(color);
+        value.setCompoundDrawablesRelativeWithIntrinsicBounds(unrestricted ? 0 : R.drawable.ic_error, 0, 0, 0);
+        TextViewCompat.setCompoundDrawableTintList(value, ColorStateList.valueOf(color));
     }
 
     private void observeViewModel() {
