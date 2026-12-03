@@ -33,7 +33,7 @@ import java.util.List;
 
 public class TagsFragment extends Fragment implements TagAdapter.Listener {
 
-    private static final int FAB_CLEARANCE_DP = 88;
+    private static final int FAB_CLEARANCE_DP = 96;
 
     private FragmentTagsBinding binding;
     private TagListViewModel viewModel;

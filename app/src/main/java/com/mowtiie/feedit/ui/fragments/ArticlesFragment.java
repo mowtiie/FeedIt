@@ -66,8 +66,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public static final String SCOPE_FEED = "feed";
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
-    /** Room under the list for the two stacked buttons (56 + 16 + 56 + 16) plus a little air. */
-    private static final int FAB_CLEARANCE_DP = 152;
+    /** Room under the list for the two stacked buttons (56 + 24 + 56 + 16) plus a little air. */
+    private static final int FAB_CLEARANCE_DP = 160;
     /** Ask for the next page when this few rows remain below the last visible one. */
     private static final int LOAD_MORE_THRESHOLD = 20;
 
