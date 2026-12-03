@@ -38,6 +38,7 @@ import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.InsetsUtil;
 import com.mowtiie.feedit.util.ReaderTextSize;
+import com.mowtiie.feedit.util.ReaderTextSizeDialog;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -54,6 +55,8 @@ public class ArticleDetailActivity extends FeedItActivity {
     private ArticleViewModel viewModel;
     private long[] articleIds;
     private long currentArticleId;
+    private ArticleImageReflow imageReflow;
+    private float baseTextSizePx;
 
     /** Intent that opens an article and lets the reader step through the list it came from. */
     public static Intent newIntent(Context context, List<ArticleUiState> items, long articleId) {
@@ -95,7 +98,8 @@ public class ArticleDetailActivity extends FeedItActivity {
         articleIds = getIntent().getLongArrayExtra(EXTRA_ARTICLE_IDS);
 
         binding.textContent.setMovementMethod(LinkMovementMethod.getInstance());
-        applyReaderTextSize();
+        baseTextSizePx = binding.textContent.getTextSize();
+        applyReaderTextSize(viewModel.getReaderTextSize());
         setupActionBar();
         binding.buttonOpenEmptyArticle.setOnClickListener(v -> openInBrowser());
         binding.scrollContent.setOnScrollChangeListener(
@@ -111,7 +115,7 @@ public class ArticleDetailActivity extends FeedItActivity {
         viewModel.getArticle().observe(this, this::renderArticle);
         viewModel.getFeedName().observe(this, name -> renderByline());
         viewModel.getRenderedContent().observe(this, this::renderContent);
-        ArticleImageReflow imageReflow = new ArticleImageReflow(binding.scrollContent, binding.textContent);
+        imageReflow = new ArticleImageReflow(binding.scrollContent, binding.textContent);
         viewModel.getImageLoadTick().observe(this, tick -> {
             if (tick > 0) {
                 imageReflow.reflow();
@@ -125,11 +129,17 @@ public class ArticleDetailActivity extends FeedItActivity {
         outState.putLong(STATE_ARTICLE_ID, currentArticleId);
     }
 
-    private void applyReaderTextSize() {
-        float scale = ReaderTextSize.scaleFor(viewModel.getReaderTextSize());
-        if (scale != 1f) {
-            binding.textContent.setTextSize(TypedValue.COMPLEX_UNIT_PX, binding.textContent.getTextSize() * scale);
-        }
+    private void applyReaderTextSize(String size) {
+        binding.textContent.setTextSize(TypedValue.COMPLEX_UNIT_PX, baseTextSizePx * ReaderTextSize.scaleFor(size));
+    }
+
+    private void pickTextSize() {
+        ReaderTextSizeDialog.show(this, viewModel.getReaderTextSize(), size -> {
+            viewModel.setReaderTextSize(size);
+            // Keep the reader's place while the lines above grow or shrink.
+            imageReflow.holdTopLine();
+            applyReaderTextSize(size);
+        });
     }
 
     private void setupActionBar() {
@@ -326,6 +336,9 @@ public class ArticleDetailActivity extends FeedItActivity {
             return true;
         } else if (id == R.id.action_toggle_read) {
             viewModel.toggleRead();
+            return true;
+        } else if (id == R.id.action_text_size) {
+            pickTextSize();
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -26,6 +26,7 @@ import com.mowtiie.feedit.util.BatteryOptimizationHelper;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.InsetsUtil;
 import com.mowtiie.feedit.util.PrefsKeys;
+import com.mowtiie.feedit.util.ReaderTextSizeDialog;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -144,7 +145,8 @@ public class SettingsFragment extends Fragment {
         binding.rowRetention.setOnClickListener(v -> showRetentionDialog());
         binding.rowDefaultOpenMode.setOnClickListener(v -> showDefaultOpenModeDialog());
         binding.rowApplyOpenMode.setOnClickListener(v -> showApplyOpenModeDialog());
-        binding.rowReaderTextSize.setOnClickListener(v -> showReaderTextSizeDialog());
+        binding.rowReaderTextSize.setOnClickListener(v -> ReaderTextSizeDialog.show(requireContext(),
+                viewModel.getReaderTextSize().getValue(), viewModel::setReaderTextSize));
         binding.rowBatteryOptimization.setOnClickListener(v -> handleBatteryOptimizationClick());
 
         binding.buttonImportOpml.setOnClickListener(v -> openOpmlLauncher.launch(new String[]{"*/*"}));
@@ -260,7 +262,7 @@ public class SettingsFragment extends Fragment {
                         ? R.string.option_open_browser
                         : R.string.option_open_in_app));
         viewModel.getReaderTextSize().observe(getViewLifecycleOwner(), size ->
-                binding.textReaderTextSizeValue.setText(readerTextSizeLabels()[readerTextSizeIndex(size)]));
+                binding.textReaderTextSizeValue.setText(ReaderTextSizeDialog.labelFor(requireContext(), size)));
         viewModel.getRetentionDays().observe(getViewLifecycleOwner(), days ->
                 binding.textRetentionValue.setText(retentionDisplayName(days)));
 
@@ -317,37 +319,6 @@ public class SettingsFragment extends Fragment {
         } else {
             return getString(R.string.option_layout_card);
         }
-    }
-
-    private static final String[] READER_TEXT_SIZE_VALUES = {
-            PrefsKeys.TEXT_SIZE_SMALL, PrefsKeys.TEXT_SIZE_DEFAULT,
-            PrefsKeys.TEXT_SIZE_LARGE, PrefsKeys.TEXT_SIZE_XLARGE
-    };
-
-    private String[] readerTextSizeLabels() {
-        return new String[]{
-                getString(R.string.option_text_size_small), getString(R.string.option_text_size_default),
-                getString(R.string.option_text_size_large), getString(R.string.option_text_size_xlarge)
-        };
-    }
-
-    private int readerTextSizeIndex(String size) {
-        for (int i = 0; i < READER_TEXT_SIZE_VALUES.length; i++) {
-            if (READER_TEXT_SIZE_VALUES[i].equals(size)) {
-                return i;
-            }
-        }
-        return 1;
-    }
-
-    private void showReaderTextSizeDialog() {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.dialog_reader_text_size_title)
-                .setSingleChoiceItems(readerTextSizeLabels(), readerTextSizeIndex(viewModel.getReaderTextSize().getValue()), (dialog, which) -> {
-                    viewModel.setReaderTextSize(READER_TEXT_SIZE_VALUES[which]);
-                    dialog.dismiss();
-                })
-                .show();
     }
 
     private void showDefaultOpenModeDialog() {
