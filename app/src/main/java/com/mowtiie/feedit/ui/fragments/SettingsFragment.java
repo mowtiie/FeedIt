@@ -335,17 +335,16 @@ public class SettingsFragment extends Fragment {
     private void showArticleLayoutDialog() {
         String[] values = {
                 PrefsKeys.LAYOUT_LIST,
-                PrefsKeys.LAYOUT_COMPACT,
                 PrefsKeys.LAYOUT_CARD,
                 PrefsKeys.LAYOUT_MAGAZINE
         };
         String[] labels = {
-                getString(R.string.option_layout_list), getString(R.string.option_layout_compact),
-                getString(R.string.option_layout_card), getString(R.string.option_layout_magazine)
+                getString(R.string.option_layout_list), getString(R.string.option_layout_card),
+                getString(R.string.option_layout_magazine)
         };
 
         String current = viewModel.getArticleLayoutStyle().getValue();
-        int checkedIndex = 2;
+        int checkedIndex = 1;
         for (int i = 0; i < values.length; i++) {
             if (values[i].equals(current)) {
                 checkedIndex = i;
@@ -365,8 +364,6 @@ public class SettingsFragment extends Fragment {
     private String articleLayoutDisplayName(String style) {
         if (PrefsKeys.LAYOUT_LIST.equals(style)) {
             return getString(R.string.option_layout_list);
-        } else if (PrefsKeys.LAYOUT_COMPACT.equals(style)) {
-            return getString(R.string.option_layout_compact);
         } else if (PrefsKeys.LAYOUT_MAGAZINE.equals(style)) {
             return getString(R.string.option_layout_magazine);
         } else {

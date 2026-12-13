@@ -211,7 +211,6 @@
     <string name="label_article_layout_title">Article layout</string>
     <string name="dialog_article_layout_title">Article layout</string>
     <string name="option_layout_list">List</string>
-    <string name="option_layout_compact">Compact</string>
     <string name="option_layout_card">Card</string>
     <string name="option_layout_magazine">Magazine</string>
     <string name="option_dark_system">Auto</string>
