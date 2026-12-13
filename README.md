@@ -1,27 +1,52 @@
 <div align="center">
 
-<img src="metadata/en-US/images/icon.png" width="128" alt="FeedIt icon">
+<img src="metadata/en-US/images/icon.png" alt="FeedIt icon" width="160" height="160">
 
 # FeedIt
 
-A simple, private RSS reader for Android. No account, no tracking; everything stays on your device.
+**A simple, private place to follow your feeds.**
 
-<img src="metadata/en-US/images/screenshots/screenshot_1.jpg" width="30%"> <img src="metadata/en-US/images/screenshots/screenshot_2.jpg" width="30%"> <img src="metadata/en-US/images/screenshots/screenshot_7.jpg" width="30%">
+FeedIt is a free, open-source RSS reader for Android with a Material 3 interface. There is no account, server or analytics: feeds are fetched straight from their sources, and your reading stays on your device.
+
+![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
 </div>
 
 ## Features
 
-- RSS, Atom and JSON Feed, with feed auto-discovery
-- Tags, search, filters and starred articles
-- Built-in reader and four list layouts
-- Background sync with per-feed notifications
-- OPML import and export
-- Light, dark and Material You themes
+* **The formats you follow:** RSS, Atom and JSON Feed. Paste a website address and FeedIt looks for its feed.
+* **Organized your way:** tags, search, sorting, read and unread filters, and starred articles.
+* **Comfortable reading:** a built-in reader with adjustable text size, or open a feed's articles in your browser.
+* **Three layouts:** a text-only list, cards with thumbnails, or a magazine view with large images.
+* **Quick actions:** swipe an article to mark it read or star it, or mark everything in view as read.
+* **Background sync:** choose how often feeds refresh, and get notifications for the ones you pick.
+* **Tidy storage:** old articles are cleared after the period you set. Starred ones are kept.
+* **OPML:** import your subscriptions from another reader, or export them.
+* **Themes and privacy:** light and dark, three contrast levels and optional dynamic color. Crash reports are never sent automatically.
 
-Requires Android 10 or newer.
+## Screenshots
 
-## Verify a download
+<div align="center">
+  <img src="metadata/en-US/images/screenshots/screenshot_1.jpg" alt="The article list" width="30%" />
+  <img src="metadata/en-US/images/screenshots/screenshot_2.jpg" alt="The article list in dark theme" width="30%" />
+  <img src="metadata/en-US/images/screenshots/screenshot_7.jpg" alt="Reading an article" width="30%" />
+</div>
+
+## Getting started
+
+You need Android 10 or later.
+
+1. Tap **Add Feed** and enter a feed or website address.
+2. Or choose **Import OPML** to bring in your subscriptions.
+3. Tap an article to start reading.
+
+To build the app yourself, see [docs/BUILDING.md](docs/BUILDING.md).
+
+## Download
+
+Get the `.apk` from the [Releases](https://github.com/mowtiie/FeedIt/releases) page.
+
+To verify a download:
 
 ```
 apksigner verify --print-certs feedit.apk
@@ -40,14 +65,6 @@ APK certificate SHA-256:
 9EA2 8F46 7802 5092 7643 1B69 42B5 FA42 AA63 90E1
 ```
 
-## Build
-
-With Android SDK 37:
-
-```
-./gradlew assembleDebug
-```
-
 ## License
 
-[GPL-3.0](LICENSE). Issues and pull requests are welcome.
+This project is licensed under the GNU General Public License v3.0. See the [LICENSE](LICENSE) file for details. Issues and pull requests are welcome.
