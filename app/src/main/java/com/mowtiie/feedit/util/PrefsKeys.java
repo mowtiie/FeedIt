@@ -34,7 +34,6 @@ public final class PrefsKeys {
 
     public static final String ARTICLE_LAYOUT_STYLE = "article_layout_style"; // one of the LAYOUT_* values below
     public static final String LAYOUT_LIST = "list";
-    public static final String LAYOUT_COMPACT = "compact";
     public static final String LAYOUT_CARD = "card";
     public static final String LAYOUT_MAGAZINE = "magazine";
     public static final String DEFAULT_LAYOUT = LAYOUT_CARD;

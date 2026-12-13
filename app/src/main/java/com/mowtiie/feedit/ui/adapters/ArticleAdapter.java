@@ -17,10 +17,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.listitem.ListItemLayout;
 import com.google.android.material.textview.MaterialTextView;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.databinding.ItemArticleCardBinding;
-import com.mowtiie.feedit.databinding.ItemArticleCompactBinding;
 import com.mowtiie.feedit.databinding.ItemArticleListBinding;
 import com.mowtiie.feedit.databinding.ItemArticleMagazineBinding;
 import com.mowtiie.feedit.model.Article;
@@ -29,14 +29,17 @@ import com.mowtiie.feedit.util.PrefsKeys;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.ArticleViewHolder> {
 
     private static final int VIEW_TYPE_LIST = 0;
-    private static final int VIEW_TYPE_COMPACT = 1;
-    private static final int VIEW_TYPE_CARD = 2;
-    private static final int VIEW_TYPE_MAGAZINE = 3;
+    private static final int VIEW_TYPE_CARD = 1;
+    private static final int VIEW_TYPE_MAGAZINE = 2;
+
+    /** Rebinds only the segmented-list shape when an item's neighbours change. */
+    private static final Object PAYLOAD_POSITION = new Object();
 
     public interface Listener {
         void onArticleClicked(ArticleUiState item);
@@ -83,8 +86,6 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
     public int getItemViewType(int position) {
         if (PrefsKeys.LAYOUT_LIST.equals(layoutStyle)) {
             return VIEW_TYPE_LIST;
-        } else if (PrefsKeys.LAYOUT_COMPACT.equals(layoutStyle)) {
-            return VIEW_TYPE_COMPACT;
         } else if (PrefsKeys.LAYOUT_MAGAZINE.equals(layoutStyle)) {
             return VIEW_TYPE_MAGAZINE;
         } else {
@@ -98,8 +99,6 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         if (viewType == VIEW_TYPE_LIST) {
             return new ListViewHolder(ItemArticleListBinding.inflate(inflater, parent, false));
-        } else if (viewType == VIEW_TYPE_COMPACT) {
-            return new CompactViewHolder(ItemArticleCompactBinding.inflate(inflater, parent, false));
         } else if (viewType == VIEW_TYPE_MAGAZINE) {
             return new MagazineViewHolder(ItemArticleMagazineBinding.inflate(inflater, parent, false));
         } else {
@@ -109,7 +108,30 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
 
     @Override
     public void onBindViewHolder(@NonNull ArticleViewHolder holder, int position) {
+        shapeListItem(holder, position);
         holder.bind(getItem(position), listener);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ArticleViewHolder holder, int position, @NonNull List<Object> payloads) {
+        if (!payloads.isEmpty() && payloads.stream().allMatch(p -> p == PAYLOAD_POSITION)) {
+            shapeListItem(holder, position);
+            return;
+        }
+        onBindViewHolder(holder, position);
+    }
+
+    @Override
+    public void onCurrentListChanged(@NonNull List<ArticleUiState> previousList,
+                                     @NonNull List<ArticleUiState> currentList) {
+        notifyItemRangeChanged(0, currentList.size(), PAYLOAD_POSITION);
+    }
+
+    /** Segmented list rows are rounded by position; magazine cards are left alone. */
+    private void shapeListItem(ArticleViewHolder holder, int position) {
+        if (holder.itemView instanceof ListItemLayout) {
+            ((ListItemLayout) holder.itemView).updateAppearance(position, getItemCount());
+        }
     }
 
     abstract static class ArticleViewHolder extends RecyclerView.ViewHolder {
@@ -158,7 +180,6 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
     private static void bindStarAndClick(MaterialCardView card, ImageView starIndicator, ArticleUiState item, Listener listener) {
         Article article = item.getArticle();
         starIndicator.setVisibility(article.isStarred() ? View.VISIBLE : View.GONE);
-        card.setCardBackgroundColor(resolveThemeColor(card.getContext(), com.google.android.material.R.attr.colorSurface));
         Context context = card.getContext();
         String state = context.getString(article.isRead() ? R.string.state_read : R.string.state_unread);
         if (article.isStarred()) {
@@ -189,25 +210,8 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
         @Override
         void bind(ArticleUiState item, Listener listener) {
             bindTitleAndMeta(binding.textTitle, binding.textMeta, item);
-            applyReadAlpha(binding.getRoot(), item.getArticle());
-            bindStarAndClick(binding.getRoot(), binding.imageStarIndicator, item, listener);
-        }
-    }
-
-    static class CompactViewHolder extends ArticleViewHolder {
-        private final ItemArticleCompactBinding binding;
-
-        CompactViewHolder(ItemArticleCompactBinding binding) {
-            super(binding.getRoot());
-            this.binding = binding;
-        }
-
-        @Override
-        void bind(ArticleUiState item, Listener listener) {
-            bindTitleAndMeta(binding.textTitle, binding.textMeta, item);
-            applyReadAlpha(binding.getRoot(), item.getArticle());
-            bindThumbnail(binding.imageThumbnail, item.getArticle());
-            bindStarAndClick(binding.getRoot(), binding.imageStarIndicator, item, listener);
+            applyReadAlpha(binding.cardArticle, item.getArticle());
+            bindStarAndClick(binding.cardArticle, binding.imageStarIndicator, item, listener);
         }
     }
 
@@ -222,9 +226,9 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
         @Override
         void bind(ArticleUiState item, Listener listener) {
             bindTitleAndMeta(binding.textTitle, binding.textMeta, item);
-            applyReadAlpha(binding.getRoot(), item.getArticle());
+            applyReadAlpha(binding.cardArticle, item.getArticle());
             bindThumbnail(binding.imageThumbnail, item.getArticle());
-            bindStarAndClick(binding.getRoot(), binding.imageStarIndicator, item, listener);
+            bindStarAndClick(binding.cardArticle, binding.imageStarIndicator, item, listener);
         }
     }
 
@@ -241,7 +245,10 @@ public class ArticleAdapter extends ListAdapter<ArticleUiState, ArticleAdapter.A
             bindTitleAndMeta(binding.textTitle, binding.textMeta, item);
             applyReadAlpha(binding.getRoot(), item.getArticle());
             bindThumbnail(binding.imageThumbnail, item.getArticle());
-            bindStarAndClick(binding.getRoot(), binding.imageStarIndicator, item, listener);
+            MaterialCardView card = binding.getRoot();
+            card.setCardBackgroundColor(resolveThemeColor(card.getContext(),
+                    com.google.android.material.R.attr.colorSurface));
+            bindStarAndClick(card, binding.imageStarIndicator, item, listener);
         }
     }
 }

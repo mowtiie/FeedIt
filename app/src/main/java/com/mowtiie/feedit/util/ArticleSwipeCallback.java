@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.ui.adapters.ArticleAdapter;
@@ -45,8 +44,6 @@ public class ArticleSwipeCallback extends ItemTouchHelper.SimpleCallback {
     private final int readIconColor;
     private final int starBackground;
     private final int starIconColor;
-    private final int iconMargin;
-    private final float defaultCornerRadius;
     private final ArgbEvaluator colorBlender = new ArgbEvaluator();
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF backgroundRect = new RectF();
@@ -73,9 +70,6 @@ public class ArticleSwipeCallback extends ItemTouchHelper.SimpleCallback {
         super(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT);
         this.adapter = adapter;
         this.actions = actions;
-        float density = context.getResources().getDisplayMetrics().density;
-        this.iconMargin = (int) (24 * density);
-        this.defaultCornerRadius = 12 * density;
 
         idleBackground = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0);
         idleIconColor = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0);
@@ -162,8 +156,6 @@ public class ArticleSwipeCallback extends ItemTouchHelper.SimpleCallback {
         int accentIcon = swipingRight ? readIconColor : starIconColor;
         backgroundPaint.setColor((Integer) colorBlender.evaluate(progress, idleBackground, accentBackground));
 
-        float radius = itemView instanceof MaterialCardView
-                ? ((MaterialCardView) itemView).getRadius() : defaultCornerRadius;
         float top = itemView.getTop() + itemView.getPaddingTop();
         float bottom = itemView.getBottom() - itemView.getPaddingBottom();
         if (swipingRight) {
@@ -173,6 +165,8 @@ public class ArticleSwipeCallback extends ItemTouchHelper.SimpleCallback {
             float right = itemView.getRight() - itemView.getPaddingRight();
             backgroundRect.set(right + dX, top, right, bottom);
         }
+        // Fully rounded, like the swipe actions on the Feeds and Tags rows.
+        float radius = Math.min(Math.abs(backgroundRect.width()), backgroundRect.height()) / 2f;
         canvas.drawRoundRect(backgroundRect, radius, radius, backgroundPaint);
 
         Drawable icon = iconFor(viewHolder, swipingRight);
@@ -181,11 +175,8 @@ public class ArticleSwipeCallback extends ItemTouchHelper.SimpleCallback {
         }
         int width = icon.getIntrinsicWidth();
         int height = icon.getIntrinsicHeight();
-        float revealed = Math.abs(dX);
-
-        // Slide in from the panel's middle until there is room for the full margin, then pin.
-        float centerFromEdge = Math.min(revealed / 2f, iconMargin + width / 2f);
-        float centerX = swipingRight ? backgroundRect.left + centerFromEdge : backgroundRect.right - centerFromEdge;
+        // Stays in the middle of the panel as it widens, like the Feeds and Tags swipe actions.
+        float centerX = backgroundRect.centerX();
         float centerY = (top + bottom) / 2f;
 
         float scale = nowArmed ? ARMED_ICON_SCALE : MIN_ICON_SCALE + (1f - MIN_ICON_SCALE) * progress;
