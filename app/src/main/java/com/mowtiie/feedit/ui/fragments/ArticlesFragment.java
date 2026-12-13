@@ -170,11 +170,15 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         binding.recyclerArticles.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                boolean wasScrolledDown = fabMenu.isScrollShrunk();
                 if (dy > 0) {
                     fabMenu.setScrollShrunk(true);
                     maybeLoadMore((LinearLayoutManager) recyclerView.getLayoutManager());
                 } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
                     fabMenu.setScrollShrunk(false);
+                }
+                if (fabMenu.isScrollShrunk() != wasScrolledDown) {
+                    syncMarkAllReadFab();
                 }
             }
         });
@@ -238,12 +242,15 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         }));
     }
 
-    /** Mark-all-read sits above the add button and only shows while something visible is unread. */
+    /**
+     * Mark-all-read sits above the add button. It shows only while something visible is unread, and
+     * hides while the list is scrolled down.
+     */
     private void syncMarkAllReadFab() {
         if (binding == null) {
             return;
         }
-        if (viewModel.hasUnreadInView() && !fabMenu.isExpanded()) {
+        if (viewModel.hasUnreadInView() && !fabMenu.isExpanded() && !fabMenu.isScrollShrunk()) {
             binding.fabMarkAllRead.show();
         } else {
             binding.fabMarkAllRead.hide();

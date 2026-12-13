@@ -48,6 +48,10 @@ public final class FabMenuController {
         onExpandedChanged = listener;
     }
 
+    public boolean isScrollShrunk() {
+        return scrollShrunk;
+    }
+
     /** Shrinks the toggle to its icon while the list is scrolled down; extends it again otherwise. */
     public void setScrollShrunk(boolean shrunk) {
         if (scrollShrunk == shrunk) {
