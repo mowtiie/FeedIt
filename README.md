@@ -37,6 +37,7 @@ FeedIt is a free, open-source feed reader for Android with a Material 3 interfac
 
 * Light and dark themes, three contrast levels and optional dynamic color.
 * Crash reports are never sent automatically.
+* See the [privacy policy](PRIVACY.md) for what stays on your device and what is sent.
 
 ## Screenshots
 

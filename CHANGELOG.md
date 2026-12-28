@@ -16,6 +16,7 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 - The drawer holds Articles (with an unread badge), Feeds, Tags and Settings
 - The article list is titled "Articles"
 - The add buttons on Articles, Feeds and Tags are round floating buttons with just an icon
+- The About settings are in a new order, each with a subtitle, and include a privacy policy
 - The license opens on its own screen instead of a dialog, with text that wraps to the screen
 - The settings group for OPML import and export is called "Backup and restore"
 

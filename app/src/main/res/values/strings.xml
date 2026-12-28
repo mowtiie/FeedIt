@@ -155,10 +155,14 @@
     <string name="preferences_app_version">Version</string>
     <string name="preferences_app_license">License</string>
     <string name="preference_app_source_code">Source code</string>
+    <string name="preference_app_source_code_summary">View the project on GitHub</string>
+    <string name="preference_app_privacy">Privacy policy</string>
+    <string name="preference_app_privacy_summary">What stays on your device and what is sent</string>
     <string name="preference_support">Support the developer</string>
+    <string name="preference_support_summary">If you enjoy using FeedIt, you can support its development</string>
     <string name="preference_app_author">Author</string>
 
-    <string name="app_license">GNU General Public License V3.0</string>
+    <string name="app_license">GNU General Public License v3.0</string>
     <string name="app_author">mowtiie</string>
     <string name="app_easter_egg">Well, it has to be here.</string>
 

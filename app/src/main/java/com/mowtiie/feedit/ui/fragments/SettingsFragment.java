@@ -135,18 +135,18 @@ public class SettingsFragment extends Fragment {
         bindRow(binding.rowImportOpml, R.string.action_import_opml);
         bindRow(binding.rowExportOpml, R.string.action_export_opml);
 
-        bindRow(binding.rowVersion, R.string.preferences_app_version);
-        setSupporting(binding.rowVersion, BuildConfig.VERSION_NAME);
         bindRow(binding.rowLicense, R.string.preferences_app_license);
         setSupporting(binding.rowLicense, getString(R.string.app_license));
         bindRow(binding.rowSourceCode, R.string.preference_app_source_code);
-        setIcon(binding.rowSourceCode, R.drawable.ic_open_in_new);
+        setSupporting(binding.rowSourceCode, getString(R.string.preference_app_source_code_summary));
+        bindRow(binding.rowPrivacy, R.string.preference_app_privacy);
+        setSupporting(binding.rowPrivacy, getString(R.string.preference_app_privacy_summary));
         bindRow(binding.rowSupport, R.string.preference_support);
-        setIcon(binding.rowSupport, R.drawable.ic_open_in_new);
+        setSupporting(binding.rowSupport, getString(R.string.preference_support_summary));
         bindRow(binding.rowAuthor, R.string.preference_app_author);
         setSupporting(binding.rowAuthor, getString(R.string.app_author));
-        setIcon(binding.rowAuthor, R.drawable.ic_open_in_new);
-
+        bindRow(binding.rowVersion, R.string.preferences_app_version);
+        setSupporting(binding.rowVersion, BuildConfig.VERSION_NAME);
         updateSegments();
     }
 
@@ -236,6 +236,7 @@ public class SettingsFragment extends Fragment {
         onClick(binding.rowLicense, () ->
                 NavHostFragment.findNavController(this).navigate(R.id.licenseFragment));
         onClick(binding.rowSourceCode, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_source_code)));
+        onClick(binding.rowPrivacy, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_privacy)));
         onClick(binding.rowSupport, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_support)));
         onClick(binding.rowAuthor, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_author)));
     }
