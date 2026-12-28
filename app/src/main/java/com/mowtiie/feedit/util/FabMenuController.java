@@ -109,7 +109,7 @@ public final class FabMenuController {
         expanded = false;
         styleAsCloseButton(false);
         playToggleIcon(R.drawable.avd_fab_close_to_add);
-        toggle.setContentDescription(toggle.getContext().getString(R.string.action_add));
+        toggle.setContentDescription(toggle.getContext().getString(R.string.fab_new));
 
         scrim.setVisibility(View.GONE);
 
@@ -150,7 +150,7 @@ public final class FabMenuController {
             item.setVisibility(View.GONE);
         }
         toggle.setImageResource(R.drawable.ic_fab_plus);
-        toggle.setContentDescription(toggle.getContext().getString(R.string.action_add));
+        toggle.setContentDescription(toggle.getContext().getString(R.string.fab_new));
         if (wasExpanded) {
             notifyExpandedChanged();
         }

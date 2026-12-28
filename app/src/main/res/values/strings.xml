@@ -128,7 +128,6 @@
     <!-- Feed / Tag management -->
     <string name="title_manage_feeds">Feeds</string>
     <string name="title_manage_tags">Tags</string>
-    <string name="action_add">Add</string>
     <string name="empty_state_no_feeds_kaomoji">(｡･ω･｡)</string>
     <string name="empty_state_no_feeds">No feeds yet.</string>
     <string name="empty_state_no_tags_kaomoji">( ˙ᵕ˙ )</string>
