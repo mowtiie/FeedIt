@@ -59,6 +59,15 @@ public class SettingsRepository {
                 .apply();
     }
 
+    public boolean isStarredOnly() {
+        return prefs.getBoolean(PrefsKeys.STARRED_ONLY,
+                PrefsKeys.STARTUP_PAGE_STARRED.equals(prefs.getString(PrefsKeys.STARTUP_PAGE, null)));
+    }
+
+    public void setStarredOnly(boolean starredOnly) {
+        prefs.edit().putBoolean(PrefsKeys.STARRED_ONLY, starredOnly).apply();
+    }
+
     public boolean isSyncWifiOnly() {
         return prefs.getBoolean(PrefsKeys.SYNC_WIFI_ONLY, false);
     }
@@ -122,14 +131,6 @@ public class SettingsRepository {
 
     public void setDarkMode(String mode) {
         prefs.edit().putString(PrefsKeys.DARK_MODE, mode).apply();
-    }
-
-    public String getStartupPage() {
-        return prefs.getString(PrefsKeys.STARTUP_PAGE, PrefsKeys.STARTUP_PAGE_ALL);
-    }
-
-    public void setStartupPage(String page) {
-        prefs.edit().putString(PrefsKeys.STARTUP_PAGE, page).apply();
     }
 
     public String getContrastLevel() {

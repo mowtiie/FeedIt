@@ -16,7 +16,6 @@ import com.mowtiie.feedit.model.Tag;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -37,8 +36,6 @@ public class FeedRepository {
     private final Set<ArticleList> openArticleLists = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final MutableLiveData<List<FeedTags>> feedsWithTags = new MutableLiveData<>();
     private final MutableLiveData<List<Tag>> tags = new MutableLiveData<>();
-    private final MutableLiveData<Map<Long, Integer>> unreadCounts = new MutableLiveData<>();
-    private final MutableLiveData<Integer> starredCount = new MutableLiveData<>();
 
     private FeedRepository(Context context) {
         DatabaseHelper dbHelper = DatabaseHelper.getInstance(context);
@@ -67,7 +64,6 @@ public class FeedRepository {
     }
 
     void reloadArticleList(ArticleList list) {
-        // Counts only change when articles are written, and every write path posts them itself.
         executor.execute(() -> reloadOnBackground(list));
     }
 
@@ -78,7 +74,6 @@ public class FeedRepository {
                 reloadOnBackground(list);
             }
             feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
-            postCounts();
         });
     }
 
@@ -91,42 +86,16 @@ public class FeedRepository {
                 q.starredOnly, q.searchQuery, q.sortOrder, list.getLimit()));
     }
 
-    private void postCounts() {
-        unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
-        starredCount.postValue(articleDao.getStarredCount());
-    }
-
-    public LiveData<Map<Long, Integer>> getUnreadCounts() {
-        return unreadCounts;
-    }
-
-    public LiveData<Integer> getStarredCount() {
-        return starredCount;
-    }
-
-    public void loadUnreadCounts() {
-        executor.execute(this::postCounts);
-    }
-
     public void setArticleRead(long articleId, boolean read) {
-        executor.execute(() -> {
-            articleDao.setRead(articleId, read);
-            unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
-        });
+        executor.execute(() -> articleDao.setRead(articleId, read));
     }
 
     public void setArticleStarred(long articleId, boolean starred) {
-        executor.execute(() -> {
-            articleDao.setStarred(articleId, starred);
-            starredCount.postValue(articleDao.getStarredCount());
-        });
+        executor.execute(() -> articleDao.setStarred(articleId, starred));
     }
 
     public void setArticlesRead(Collection<Long> articleIds, boolean read) {
-        executor.execute(() -> {
-            articleDao.setReadForIds(articleIds, read);
-            unreadCounts.postValue(articleDao.getUnreadCountsByFeed());
-        });
+        executor.execute(() -> articleDao.setReadForIds(articleIds, read));
     }
 
     /** Ids of every unread article the given view matches, loaded or not (for "mark all read"). */
@@ -180,9 +149,7 @@ public class FeedRepository {
             feedDao.deleteFeed(feedId);
             return null;
         }, callback, () -> {
-            // The feed's articles went with it, so the drawer counts change too.
             feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
-            postCounts();
         }));
     }
 
@@ -262,6 +229,6 @@ public class FeedRepository {
     }
 
     public void insertArticles(List<Article> newArticles, RepositoryCallback<Integer> callback) {
-        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback, this::postCounts));
+        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback));
     }
 }

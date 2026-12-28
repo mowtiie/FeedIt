@@ -2,10 +2,7 @@
 <resources>
     <string name="app_name">FeedIt</string>
 
-    <string name="nav_section_articles">Article</string>
-    <string name="nav_all">All</string>
-    <string name="nav_starred">Starred</string>
-    <string name="nav_section_manage">Manage</string>
+    <string name="filter_starred">Starred</string>
     <string name="nav_manage_feeds">Feeds</string>
     <string name="nav_manage_tags">Tags</string>
     <string name="nav_settings">Settings</string>
@@ -172,7 +169,6 @@
     <string name="label_notifications_master_title">New article notifications</string>
     <string name="label_notifications_master_subtitle">Turn off to silence every feed</string>
     <string name="label_appearance">Appearance</string>
-    <string name="label_startup_page">Startup page</string>
     <string name="label_sync_frequency_title">Sync frequency</string>
     <string name="label_retention_title">Keep articles for</string>
     <string name="dialog_retention_title">Keep articles for</string>
@@ -220,6 +216,8 @@
     <string name="empty_state_no_results_kaomoji">(・_・;)</string>
     <string name="empty_state_no_matching_feeds">No matching feeds</string>
     <string name="empty_state_no_results">No matching articles</string>
+    <string name="empty_state_no_starred">No starred articles yet.</string>
+    <string name="empty_state_no_matching_starred">No starred articles match your filters.</string>
     <string name="empty_state_all_caught_up_kaomoji">ヽ(•‿•)ノ</string>
     <string name="empty_state_all_caught_up">You\'re all caught up!</string>
     <string name="empty_state_no_articles_for_feed_kaomoji">(´・ω・`)</string>

@@ -11,9 +11,7 @@ import com.mowtiie.feedit.model.Article;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class ArticleDao {
 
@@ -88,26 +86,6 @@ public class ArticleDao {
             db.setTransactionSuccessful();
         } finally {
             db.endTransaction();
-        }
-    }
-
-    /** Unread article count per feed id; feeds with no unread articles are absent. */
-    public Map<Long, Integer> getUnreadCountsByFeed() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Map<Long, Integer> counts = new HashMap<>();
-        try (Cursor cursor = db.rawQuery(
-                "SELECT feed_id, COUNT(*) FROM articles WHERE is_read = 0 GROUP BY feed_id", null)) {
-            while (cursor.moveToNext()) {
-                counts.put(cursor.getLong(0), cursor.getInt(1));
-            }
-        }
-        return counts;
-    }
-
-    public int getStarredCount() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        try (Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM articles WHERE is_starred = 1", null)) {
-            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
         }
     }
 

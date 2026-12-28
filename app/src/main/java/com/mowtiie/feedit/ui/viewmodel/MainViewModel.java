@@ -40,7 +40,7 @@ public class MainViewModel extends AndroidViewModel {
     private Long scopeTagId = null;
     private boolean showRead;
     private boolean showUnread;
-    private boolean starredOnly = false;
+    private boolean starredOnly;
     private String searchQuery = null;
     private ArticleDao.SortOrder sortOrder;
 
@@ -58,6 +58,7 @@ public class MainViewModel extends AndroidViewModel {
         sortOrder = settings.getSortOrder();
         showRead = settings.isShowRead();
         showUnread = settings.isShowUnread();
+        starredOnly = settings.isStarredOnly();
 
         articleUiStates.addSource(articleList.getPage(), page -> {
             latestArticles = page.getArticles();
@@ -83,14 +84,6 @@ public class MainViewModel extends AndroidViewModel {
     public void selectAll() {
         scopeFeedId = null;
         scopeTagId = null;
-        starredOnly = false;
-        refresh();
-    }
-
-    public void selectStarred() {
-        scopeFeedId = null;
-        scopeTagId = null;
-        starredOnly = true;
         refresh();
     }
 
@@ -117,7 +110,6 @@ public class MainViewModel extends AndroidViewModel {
     public void selectFeed(long feedId) {
         scopeFeedId = feedId;
         scopeTagId = null;
-        starredOnly = false;
         refresh();
     }
 
@@ -126,6 +118,16 @@ public class MainViewModel extends AndroidViewModel {
         this.showUnread = showUnread;
         settings.setReadStateFilter(showRead, showUnread);
         refresh();
+    }
+
+    public void setStarredOnly(boolean starredOnly) {
+        this.starredOnly = starredOnly;
+        settings.setStarredOnly(starredOnly);
+        refresh();
+    }
+
+    public boolean isStarredOnly() {
+        return starredOnly;
     }
 
     public void setSearchQuery(String query) {

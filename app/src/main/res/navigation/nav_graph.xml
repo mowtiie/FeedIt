@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The start destination is chosen in code from the startup page setting (MainActivity). -->
+<!-- MainActivity sets this graph; the article list is home. -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
@@ -12,16 +12,6 @@
         <argument
             android:name="scope"
             android:defaultValue="all"
-            app:argType="string" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/starredArticlesFragment"
-        android:name="com.mowtiie.feedit.ui.fragments.ArticlesFragment"
-        android:label="@string/nav_starred">
-        <argument
-            android:name="scope"
-            android:defaultValue="starred"
             app:argType="string" />
     </fragment>
 
