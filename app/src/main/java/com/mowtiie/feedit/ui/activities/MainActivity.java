@@ -128,8 +128,9 @@ public class MainActivity extends FeedItActivity {
         navController = host.getNavController();
         navController.setGraph(R.navigation.nav_graph);
 
-        // The article list is home; every other screen sits on top of it with an up arrow.
-        appBarConfiguration = new AppBarConfiguration.Builder(R.id.allArticlesFragment)
+        // The drawer's screens show the menu button; anything opened from one gets an up arrow.
+        appBarConfiguration = new AppBarConfiguration.Builder(
+                R.id.allArticlesFragment, R.id.feedsFragment, R.id.tagsFragment, R.id.settingsFragment)
                 .setOpenableLayout(binding.drawerLayout)
                 .build();
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
@@ -142,15 +143,35 @@ public class MainActivity extends FeedItActivity {
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();
     }
 
-    /** The drawer only opens on the article list. */
+    /** Keeps the drawer's selection in step with the screen, and only lets it open on its own screens. */
     private void onDestinationChanged(NavDestination destination) {
         boolean topLevel = appBarConfiguration.getTopLevelDestinations().contains(destination.getId());
         binding.drawerLayout.setDrawerLockMode(topLevel
                 ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+
+        int navItemId = navItemFor(destination.getId());
+        if (navItemId != 0) {
+            binding.navView.setCheckedItem(navItemId);
+        }
+    }
+
+    private static int navItemFor(int destinationId) {
+        if (destinationId == R.id.allArticlesFragment) {
+            return R.id.nav_articles;
+        } else if (destinationId == R.id.feedsFragment) {
+            return R.id.nav_manage_feeds;
+        } else if (destinationId == R.id.tagsFragment) {
+            return R.id.nav_manage_tags;
+        } else if (destinationId == R.id.settingsFragment) {
+            return R.id.nav_settings;
+        }
+        return 0;
     }
 
     private static int destinationFor(int navItemId) {
-        if (navItemId == R.id.nav_manage_feeds) {
+        if (navItemId == R.id.nav_articles) {
+            return R.id.allArticlesFragment;
+        } else if (navItemId == R.id.nav_manage_feeds) {
             return R.id.feedsFragment;
         } else if (navItemId == R.id.nav_manage_tags) {
             return R.id.tagsFragment;
@@ -162,19 +183,28 @@ public class MainActivity extends FeedItActivity {
 
     private void setupDrawer() {
         binding.navView.setNavigationItemSelectedListener(this::onDrawerItemSelected);
-        // The drawer only opens on the article list, so that is always where you are.
-        binding.navView.setCheckedItem(R.id.nav_articles);
     }
 
     private boolean onDrawerItemSelected(MenuItem item) {
         int destinationId = destinationFor(item.getItemId());
         if (destinationId != 0) {
-            NavOptions options = new NavOptions.Builder().setLaunchSingleTop(true).build();
-            navController.navigate(destinationId, null, options);
+            navigateTopLevel(destinationId);
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START);
-        // The others are screens opened from the list, not places you are in, so they are never selected.
-        return item.getItemId() == R.id.nav_articles;
+        return destinationId != 0;
+    }
+
+    /** Switches between drawer screens without stacking them: back returns to the article list. */
+    private void navigateTopLevel(int destinationId) {
+        NavDestination current = navController.getCurrentDestination();
+        if (current != null && current.getId() == destinationId) {
+            return;
+        }
+        NavOptions options = new NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setPopUpTo(navController.getGraph().getStartDestinationId(), false)
+                .build();
+        navController.navigate(destinationId, null, options);
     }
 
     private void handleOpenFeedIntent(Intent intent) {
