@@ -1,29 +1,38 @@
 package com.mowtiie.feedit.util;
 
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.shape.ShapeAppearanceModel;
 import com.mowtiie.feedit.R;
 
 import java.util.List;
 
 /**
  * Drives the M3-style FAB menu: an extended toggle FAB that morphs between add and close,
- * staggered action items above it, and a scrim behind them. The toggle shrinks to its icon
- * while the menu is open or while the list is scrolled down ({@link #setScrollShrunk}).
+ * staggered action items above it, and an invisible layer behind them that closes the menu on a
+ * tap outside. The toggle shrinks to its icon while the menu is open or while the list is scrolled
+ * down ({@link #setScrollShrunk}); while open it is also the round, primary-colored close button.
  */
 public final class FabMenuController {
 
     private static final long DURATION_MS = 200L;
     private static final long STAGGER_MS = 40L;
-    private static final float SCRIM_ALPHA = 0.85f;
+    private static final int CLOSE_ICON_DP = 20;
 
     private final ExtendedFloatingActionButton toggle;
     private final View scrim;
     private final List<View> items;
     private final float slidePx;
+    private final int closeIconPx;
+    private final ShapeAppearanceModel closedShape;
+    private final ColorStateList closedBackground;
+    private final ColorStateList closedIconTint;
+    private final int closedIconSize;
     private boolean expanded;
     private boolean scrollShrunk;
     private Runnable onExpandedChanged;
@@ -33,7 +42,13 @@ public final class FabMenuController {
         this.toggle = toggle;
         this.scrim = scrim;
         this.items = itemsNearestFirst;
-        this.slidePx = 24 * toggle.getResources().getDisplayMetrics().density;
+        float density = toggle.getResources().getDisplayMetrics().density;
+        this.slidePx = 24 * density;
+        this.closeIconPx = Math.round(CLOSE_ICON_DP * density);
+        this.closedShape = toggle.getShapeAppearanceModel();
+        this.closedBackground = toggle.getBackgroundTintList();
+        this.closedIconTint = toggle.getIconTint();
+        this.closedIconSize = toggle.getIconSize();
 
         toggle.setOnClickListener(v -> toggle());
         scrim.setOnClickListener(v -> collapse());
@@ -90,13 +105,12 @@ public final class FabMenuController {
             return;
         }
         expanded = true;
+        styleAsCloseButton(true);
         syncToggleExtended();
         playToggleIcon(R.drawable.avd_fab_add_to_close);
         toggle.setContentDescription(toggle.getContext().getString(R.string.content_desc_close_menu));
 
-        scrim.animate().cancel();
         scrim.setVisibility(View.VISIBLE);
-        scrim.animate().alpha(SCRIM_ALPHA).setStartDelay(0L).setDuration(DURATION_MS);
 
         for (int i = 0; i < items.size(); i++) {
             View item = items.get(i);
@@ -118,17 +132,12 @@ public final class FabMenuController {
             return;
         }
         expanded = false;
+        styleAsCloseButton(false);
         syncToggleExtended();
         playToggleIcon(R.drawable.avd_fab_close_to_add);
         toggle.setContentDescription(toggle.getContext().getString(R.string.action_add));
 
-        scrim.animate().cancel();
-        scrim.animate().alpha(0f).setStartDelay(0L).setDuration(DURATION_MS)
-                .withEndAction(() -> {
-                    if (!expanded) {
-                        scrim.setVisibility(View.GONE);
-                    }
-                });
+        scrim.setVisibility(View.GONE);
 
         for (int i = 0; i < items.size(); i++) {
             View item = items.get(i);
@@ -160,8 +169,7 @@ public final class FabMenuController {
     private void resetImmediately() {
         boolean wasExpanded = expanded;
         expanded = false;
-        scrim.animate().cancel();
-        scrim.setAlpha(0f);
+        styleAsCloseButton(false);
         scrim.setVisibility(View.GONE);
         for (View item : items) {
             item.animate().cancel();
@@ -172,6 +180,25 @@ public final class FabMenuController {
         syncToggleExtended();
         if (wasExpanded) {
             notifyExpandedChanged();
+        }
+    }
+
+    /** Colors come from the theme, so dynamic color and the contrast levels apply. */
+    private void styleAsCloseButton(boolean close) {
+        if (close) {
+            toggle.setShapeAppearanceModel(ShapeAppearanceModel.builder()
+                    .setAllCornerSizes(ShapeAppearanceModel.PILL)
+                    .build());
+            toggle.setBackgroundTintList(ColorStateList.valueOf(
+                    MaterialColors.getColor(toggle, androidx.appcompat.R.attr.colorPrimary)));
+            toggle.setIconTint(ColorStateList.valueOf(
+                    MaterialColors.getColor(toggle, com.google.android.material.R.attr.colorOnPrimary)));
+            toggle.setIconSize(closeIconPx);
+        } else {
+            toggle.setShapeAppearanceModel(closedShape);
+            toggle.setBackgroundTintList(closedBackground);
+            toggle.setIconTint(closedIconTint);
+            toggle.setIconSize(closedIconSize);
         }
     }
 

@@ -33,8 +33,6 @@
         android:id="@+id/fab_scrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:alpha="0"
-        android:background="?attr/colorSurface"
         android:elevation="8dp"
         android:importantForAccessibility="no"
         android:visibility="gone" />
@@ -66,9 +64,14 @@
             android:id="@+id/fab_menu_tag"
             style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="4dp"
+            android:minWidth="0dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:text="@string/fab_menu_tag"
+            app:iconPadding="8dp"
+            app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
             android:visibility="gone"
             app:icon="@drawable/ic_tag" />
 
@@ -76,9 +79,14 @@
             android:id="@+id/fab_menu_feed"
             style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
+            android:layout_height="56dp"
+            android:layout_marginBottom="8dp"
+            android:minWidth="0dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
             android:text="@string/fab_menu_feed"
+            app:iconPadding="8dp"
+            app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
             android:visibility="gone"
             app:icon="@drawable/ic_rss_feed" />
 
