@@ -36,6 +36,7 @@ public class FeedRepository {
     private final Set<ArticleList> openArticleLists = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final MutableLiveData<List<FeedTags>> feedsWithTags = new MutableLiveData<>();
     private final MutableLiveData<List<Tag>> tags = new MutableLiveData<>();
+    private final MutableLiveData<Integer> unreadCount = new MutableLiveData<>();
 
     private FeedRepository(Context context) {
         DatabaseHelper dbHelper = DatabaseHelper.getInstance(context);
@@ -64,6 +65,7 @@ public class FeedRepository {
     }
 
     void reloadArticleList(ArticleList list) {
+        // The count only changes when articles are written, and every write path posts it itself.
         executor.execute(() -> reloadOnBackground(list));
     }
 
@@ -74,6 +76,7 @@ public class FeedRepository {
                 reloadOnBackground(list);
             }
             feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
+            postUnreadCount();
         });
     }
 
@@ -86,8 +89,23 @@ public class FeedRepository {
                 q.starredOnly, q.searchQuery, q.sortOrder, list.getLimit()));
     }
 
+    private void postUnreadCount() {
+        unreadCount.postValue(articleDao.getUnreadCount());
+    }
+
+    public LiveData<Integer> getUnreadCount() {
+        return unreadCount;
+    }
+
+    public void loadUnreadCount() {
+        executor.execute(this::postUnreadCount);
+    }
+
     public void setArticleRead(long articleId, boolean read) {
-        executor.execute(() -> articleDao.setRead(articleId, read));
+        executor.execute(() -> {
+            articleDao.setRead(articleId, read);
+            postUnreadCount();
+        });
     }
 
     public void setArticleStarred(long articleId, boolean starred) {
@@ -95,7 +113,10 @@ public class FeedRepository {
     }
 
     public void setArticlesRead(Collection<Long> articleIds, boolean read) {
-        executor.execute(() -> articleDao.setReadForIds(articleIds, read));
+        executor.execute(() -> {
+            articleDao.setReadForIds(articleIds, read);
+            postUnreadCount();
+        });
     }
 
     /** Ids of every unread article the given view matches, loaded or not (for "mark all read"). */
@@ -149,7 +170,9 @@ public class FeedRepository {
             feedDao.deleteFeed(feedId);
             return null;
         }, callback, () -> {
+            // The feed's articles went with it.
             feedsWithTags.postValue(feedDao.getAllFeedsWithTags());
+            postUnreadCount();
         }));
     }
 
@@ -229,6 +252,6 @@ public class FeedRepository {
     }
 
     public void insertArticles(List<Article> newArticles, RepositoryCallback<Integer> callback) {
-        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback));
+        executor.execute(() -> runCallback(() -> articleDao.insertAllOrIgnore(newArticles).size(), callback, this::postUnreadCount));
     }
 }

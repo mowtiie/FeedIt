@@ -50,6 +50,11 @@
         android:label="@string/title_settings" />
 
     <fragment
+        android:id="@+id/licenseFragment"
+        android:name="com.mowtiie.feedit.ui.fragments.LicenseFragment"
+        android:label="@string/preferences_app_license" />
+
+    <fragment
         android:id="@+id/feedNotificationsFragment"
         android:name="com.mowtiie.feedit.ui.fragments.FeedNotificationsFragment"
         android:label="@string/title_feed_notifications" />

@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
+        android:id="@+id/nav_articles"
+        android:checkable="true"
+        android:icon="@drawable/ic_all_selector"
+        android:title="@string/nav_articles" />
+    <item
         android:id="@+id/nav_manage_feeds"
         android:icon="@drawable/ic_rss_feed"
         android:title="@string/nav_manage_feeds" />

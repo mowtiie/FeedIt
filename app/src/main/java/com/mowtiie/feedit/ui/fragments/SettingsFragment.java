@@ -1,6 +1,5 @@
 package com.mowtiie.feedit.ui.fragments;
 
-import android.content.res.AssetManager;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -16,12 +15,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.color.DynamicColors;
@@ -42,10 +43,6 @@ import com.mowtiie.feedit.util.InsetsUtil;
 import com.mowtiie.feedit.util.PrefsKeys;
 import com.mowtiie.feedit.util.ReaderTextSizeDialog;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -89,6 +86,18 @@ public class SettingsFragment extends Fragment {
         setupRows();
         setupListeners();
         observeViewModel();
+        restoreAppBarLift();
+    }
+
+    /** Coming back, the scroll position returns without a scroll event, so the app bar isn't told. */
+    private void restoreAppBarLift() {
+        AppBarLayout appBar = requireActivity().findViewById(R.id.app_bar_layout);
+        View scroll = binding.scrollContent;
+        OneShotPreDrawListener.add(scroll, () -> {
+            if (scroll.canScrollVertically(-1)) {
+                appBar.setLifted(true);
+            }
+        });
     }
 
     @Override
@@ -162,7 +171,7 @@ public class SettingsFragment extends Fragment {
     /** Rounds the outer corners of each group, counting only the rows that are shown. */
     private void updateSegments() {
         ViewGroup[] groups = {binding.groupAppearance, binding.groupArticles, binding.groupSync,
-                binding.groupFeedList, binding.groupAbout};
+                binding.groupBackup, binding.groupAbout};
         for (ViewGroup group : groups) {
             List<ListItemLayout> rows = new ArrayList<>();
             for (int i = 0; i < group.getChildCount(); i++) {
@@ -224,7 +233,8 @@ public class SettingsFragment extends Fragment {
         onClick(binding.rowExportOpml, () -> createOpmlLauncher.launch("feedit-subscriptions.opml"));
 
         onClick(binding.rowVersion, this::onVersionClicked);
-        onClick(binding.rowLicense, this::showLicenseDialog);
+        onClick(binding.rowLicense, () ->
+                NavHostFragment.findNavController(this).navigate(R.id.licenseFragment));
         onClick(binding.rowSourceCode, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_source_code)));
         onClick(binding.rowSupport, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_support)));
         onClick(binding.rowAuthor, () -> BrowserUtil.openUrl(requireContext(), getString(R.string.url_author)));
@@ -263,30 +273,6 @@ public class SettingsFragment extends Fragment {
         if (easterEggCounter == 7) {
             Toast.makeText(requireContext(), R.string.app_easter_egg, Toast.LENGTH_SHORT).show();
         }
-    }
-
-    private void showLicenseDialog() {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.preferences_app_license)
-                .setMessage(readLicenseFromAssets())
-                .setPositiveButton(R.string.button_close, null)
-                .show();
-    }
-
-    private String readLicenseFromAssets() {
-        StringBuilder stringBuilder = new StringBuilder();
-        AssetManager assetManager = requireContext().getAssets();
-
-        try (InputStream inputStream = assetManager.open("license.txt");
-             BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                stringBuilder.append(line).append("\n");
-            }
-        } catch (IOException e) {
-            Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
-        }
-        return stringBuilder.toString();
     }
 
     @Override

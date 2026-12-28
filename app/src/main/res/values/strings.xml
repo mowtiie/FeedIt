@@ -3,6 +3,7 @@
     <string name="app_name">FeedIt</string>
 
     <string name="filter_starred">Starred</string>
+    <string name="nav_articles">Articles</string>
     <string name="nav_manage_feeds">Feeds</string>
     <string name="nav_manage_tags">Tags</string>
     <string name="nav_settings">Settings</string>
@@ -155,7 +156,6 @@
 
     <string name="app_license">GNU General Public License V3.0</string>
     <string name="app_author">mowtiie</string>
-    <string name="button_close">Close</string>
     <string name="app_easter_egg">Well, it has to be here.</string>
 
     <string name="title_article">Article</string>
@@ -208,7 +208,7 @@
     <string name="action_export_opml">Export OPML</string>
     <string name="settings_group_articles">Articles</string>
     <string name="settings_group_sync">Sync and notifications</string>
-    <string name="settings_group_feed_list">Feed list</string>
+    <string name="settings_group_backup">Backup and restore</string>
     <string name="contrast_unavailable">Not used while dynamic colors are on</string>
     <string name="label_apply_open_mode_checkbox">Also change existing feeds. This replaces each feed\'s own choice.</string>
 

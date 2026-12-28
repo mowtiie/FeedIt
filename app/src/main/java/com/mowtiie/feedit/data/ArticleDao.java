@@ -89,6 +89,13 @@ public class ArticleDao {
         }
     }
 
+    public int getUnreadCount() {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM articles WHERE is_read = 0", null)) {
+            return cursor.moveToFirst() ? cursor.getInt(0) : 0;
+        }
+    }
+
     /** Deletes unstarred articles published before the cutoff. Undated articles are never pruned. */
     public int deleteOlderThan(long cutoffMillis) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();

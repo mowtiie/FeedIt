@@ -9,11 +9,10 @@ import androidx.lifecycle.LiveData;
 import com.mowtiie.feedit.data.FeedRepository;
 import com.mowtiie.feedit.data.SettingsRepository;
 import com.mowtiie.feedit.model.FeedTags;
-import com.mowtiie.feedit.model.Tag;
 
 import java.util.List;
 
-/** What the navigation drawer and the host activity need: badge counts and a few app-wide settings. */
+/** What the navigation drawer and the host activity need: the badge count and a few app-wide settings. */
 public class DrawerViewModel extends AndroidViewModel {
 
     private final FeedRepository repository;
@@ -24,15 +23,15 @@ public class DrawerViewModel extends AndroidViewModel {
         repository = FeedRepository.getInstance(application);
         settings = SettingsRepository.getInstance(application);
         repository.loadFeedsWithTags();
-        repository.loadTags();
+        repository.loadUnreadCount();
     }
 
     public LiveData<List<FeedTags>> getFeeds() {
         return repository.getFeedsWithTags();
     }
 
-    public LiveData<List<Tag>> getTags() {
-        return repository.getTags();
+    public LiveData<Integer> getUnreadCount() {
+        return repository.getUnreadCount();
     }
 
     /** True once, the first time it is asked; the caller then shows the notification prompt. */
