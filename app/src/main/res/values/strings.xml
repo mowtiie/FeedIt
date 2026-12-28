@@ -3,6 +3,7 @@
     <string name="app_name">FeedIt</string>
 
     <string name="filter_starred">Starred</string>
+    <string name="nav_articles">Articles</string>
     <string name="nav_manage_feeds">Feeds</string>
     <string name="nav_manage_tags">Tags</string>
     <string name="nav_settings">Settings</string>

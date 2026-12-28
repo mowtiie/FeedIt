@@ -133,6 +133,19 @@ public class ArticleDaoTest {
     }
 
     @Test
+    public void unreadCount_followsReadState() {
+        List<Article> inserted = dao.insertAllOrIgnore(Arrays.asList(
+                article("a", 1L), article("b", 2L), article("c", 3L)));
+        assertEquals(3, dao.getUnreadCount());
+
+        dao.setRead(inserted.get(0).getId(), true);
+        assertEquals(2, dao.getUnreadCount());
+
+        dao.setReadForIds(Arrays.asList(inserted.get(1).getId(), inserted.get(2).getId()), true);
+        assertEquals(0, dao.getUnreadCount());
+    }
+
+    @Test
     public void insertAllOrIgnore_skipsDuplicateGuids() {
         dao.insertAllOrIgnore(Collections.singletonList(article("a", 1L)));
 

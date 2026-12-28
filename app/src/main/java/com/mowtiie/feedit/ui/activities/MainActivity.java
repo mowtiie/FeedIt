@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,13 +34,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.crash.CrashReporter;
 import com.mowtiie.feedit.databinding.ActivityMainBinding;
-import com.mowtiie.feedit.model.FeedTags;
-import com.mowtiie.feedit.model.Tag;
 import com.mowtiie.feedit.ui.fragments.ArticlesFragment;
 import com.mowtiie.feedit.ui.viewmodel.DrawerViewModel;
-
-import java.util.Collections;
-import java.util.List;
 
 /**
  * The only screen host: the app bar, the navigation drawer and the Navigation component's
@@ -57,9 +51,6 @@ public class MainActivity extends FeedItActivity {
     private DrawerViewModel viewModel;
     private NavController navController;
     private AppBarConfiguration appBarConfiguration;
-
-    private List<FeedTags> drawerFeeds = Collections.emptyList();
-    private List<Tag> drawerTags = Collections.emptyList();
 
     private boolean crashDialogShown;
 
@@ -168,6 +159,8 @@ public class MainActivity extends FeedItActivity {
 
     private void setupDrawer() {
         binding.navView.setNavigationItemSelectedListener(this::onDrawerItemSelected);
+        // The drawer only opens on the article list, so that is always where you are.
+        binding.navView.setCheckedItem(R.id.nav_articles);
     }
 
     private boolean onDrawerItemSelected(MenuItem item) {
@@ -177,8 +170,8 @@ public class MainActivity extends FeedItActivity {
             navController.navigate(destinationId, null, options);
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START);
-        // Nothing stays selected: these are screens opened from the list, not places you are in.
-        return false;
+        // The others are screens opened from the list, not places you are in, so they are never selected.
+        return item.getItemId() == R.id.nav_articles;
     }
 
     private void handleOpenFeedIntent(Intent intent) {
@@ -216,16 +209,12 @@ public class MainActivity extends FeedItActivity {
 
     private void observeViewModel() {
         viewModel.getFeeds().observe(this, feeds -> {
-            drawerFeeds = feeds;
-            rebuildDrawerBadges();
             if (!feeds.isEmpty()) {
                 maybePromptForNotifications();
             }
         });
-        viewModel.getTags().observe(this, tags -> {
-            drawerTags = tags;
-            rebuildDrawerBadges();
-        });
+        viewModel.getUnreadCount().observe(this, count ->
+                setBadge(binding.navView.getMenu().findItem(R.id.nav_articles), count));
     }
 
     private void maybePromptForNotifications() {
@@ -245,12 +234,6 @@ public class MainActivity extends FeedItActivity {
                         requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS))
                 .setNegativeButton(R.string.action_not_now, null)
                 .show();
-    }
-
-    private void rebuildDrawerBadges() {
-        Menu menu = binding.navView.getMenu();
-        setBadge(menu.findItem(R.id.nav_manage_feeds), drawerFeeds.size());
-        setBadge(menu.findItem(R.id.nav_manage_tags), drawerTags.size());
     }
 
     private void setBadge(MenuItem item, int count) {
