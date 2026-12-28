@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install the compile SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - uses: gradle/actions/setup-gradle@v6
+      # No keystore here, so the release APK is built unsigned. This checks that shrinking still works.
+      - run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease --stacktrace
