@@ -20,3 +20,9 @@ keystore.properties
 *.keystore
 /release/
 /app/release/
+
+# Editor files generated outside Android Studio, and per-user IDE settings
+.project
+.classpath
+.settings/
+/.idea/markdown.xml
