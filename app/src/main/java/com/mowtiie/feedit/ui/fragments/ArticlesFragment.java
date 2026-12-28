@@ -68,8 +68,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public static final String SCOPE_FEED = "feed";
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
-    /** Room under the list for the two stacked buttons (56 + 24 + 56 + 16) plus a little air. */
-    private static final int FAB_CLEARANCE_DP = 160;
+    /** Room under the list for the add button (56 + 24) plus a little air. */
+    private static final int FAB_CLEARANCE_DP = 96;
     /** Ask for the next page when this few rows remain below the last visible one. */
     private static final int LOAD_MORE_THRESHOLD = 20;
 
@@ -82,6 +82,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     private long feedId = -1L;
 
     private SearchView searchView;
+    private MenuItem markAllReadItem;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
 
@@ -144,6 +145,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public void onDestroyView() {
         cancelPendingSearch();
         searchView = null;
+        markAllReadItem = null;
         binding = null;
         super.onDestroyView();
     }
@@ -171,15 +173,11 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         binding.recyclerArticles.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                boolean wasScrolledDown = fabMenu.isScrollShrunk();
                 if (dy > 0) {
                     fabMenu.setScrollShrunk(true);
                     maybeLoadMore((LinearLayoutManager) recyclerView.getLayoutManager());
                 } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
                     fabMenu.setScrollShrunk(false);
-                }
-                if (fabMenu.isScrollShrunk() != wasScrolledDown) {
-                    syncMarkAllReadFab();
                 }
             }
         });
@@ -223,38 +221,33 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         };
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), closeMenuOnBack);
 
-        fabMenu.setOnExpandedChangedListener(() -> {
-            closeMenuOnBack.setEnabled(fabMenu.isExpanded());
-            syncMarkAllReadFab();
-        });
-        binding.fabMarkAllRead.setOnClickListener(v -> viewModel.markAllRead(new RepositoryCallback<List<Long>>() {
+        fabMenu.setOnExpandedChangedListener(() -> closeMenuOnBack.setEnabled(fabMenu.isExpanded()));
+    }
+
+    private void markAllRead() {
+        viewModel.markAllRead(new RepositoryCallback<List<Long>>() {
             @Override
             public void onComplete(List<Long> ids) {
                 if (binding != null) {
-                    syncMarkAllReadFab();
+                    syncMarkAllRead();
                     showMarkedReadSnackbar(ids);
                 }
             }
 
             @Override
             public void onError(Exception e) {
-                // nothing was changed; the button stays available to try again
+                // nothing was changed; the action stays available to try again
             }
-        }));
+        });
     }
 
     /**
-     * Mark-all-read sits above the add button. It shows only while something visible is unread, and
-     * hides while the list is scrolled down.
+     * The app bar action shows only while something in view is unread. The item is updated in place:
+     * invalidating the menu would collapse an open search.
      */
-    private void syncMarkAllReadFab() {
-        if (binding == null) {
-            return;
-        }
-        if (viewModel.hasUnreadInView() && !fabMenu.isExpanded() && !fabMenu.isScrollShrunk()) {
-            binding.fabMarkAllRead.show();
-        } else {
-            binding.fabMarkAllRead.hide();
+    private void syncMarkAllRead() {
+        if (markAllReadItem != null) {
+            markAllReadItem.setVisible(viewModel.hasUnreadInView());
         }
     }
 
@@ -367,7 +360,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         viewModel.getArticleUiStates().observe(getViewLifecycleOwner(), items -> {
             adapter.submitList(items);
             updateEmptyState(items);
-            syncMarkAllReadFab();
+            syncMarkAllRead();
         });
     }
 
@@ -413,6 +406,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             @Override
             public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater menuInflater) {
                 menuInflater.inflate(R.menu.menu_articles, menu);
+                markAllReadItem = menu.findItem(R.id.action_mark_all_read);
                 searchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
                 if (searchView == null) {
                     return;
@@ -436,6 +430,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
 
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
+                syncMarkAllRead();
                 menu.findItem(R.id.filter_show_read).setChecked(viewModel.isShowRead());
                 menu.findItem(R.id.filter_show_unread).setChecked(viewModel.isShowUnread());
                 menu.findItem(sortItemId(viewModel.getSortOrder())).setChecked(true);
@@ -444,6 +439,10 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
                 int id = item.getItemId();
+                if (id == R.id.action_mark_all_read) {
+                    markAllRead();
+                    return true;
+                }
                 if (id == R.id.filter_show_read || id == R.id.filter_show_unread) {
                     return handleReadStateFilterClick(item);
                 }
@@ -521,30 +520,21 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         }
     }
 
-    /** A Snackbar that sits above the topmost visible button instead of underneath the stack. */
-    private Snackbar snackbar(CharSequence text, int duration) {
-        View anchor = binding.fabMarkAllRead.getVisibility() == View.VISIBLE ? binding.fabMarkAllRead : addButtonOrStack();
-        return Snackbar.make(binding.getRoot(), text, duration).setAnchorView(anchor);
-    }
-
     /**
-     * The anchor for a Snackbar that appears while mark-all-read is on its way out: the add button,
-     * so the Snackbar doesn't stay high above where the stack ends up. A single feed has no add
-     * button, so fall back to the whole stack.
+     * A Snackbar anchored above the add button. A single feed has no add button, so fall back to the
+     * button's container.
      */
-    private View addButtonOrStack() {
-        return binding.fabAdd.getVisibility() == View.VISIBLE ? binding.fabAdd : binding.fabMenuContainer;
+    private Snackbar snackbar(CharSequence text, int duration) {
+        View anchor = binding.fabAdd.getVisibility() == View.VISIBLE ? binding.fabAdd : binding.fabMenuContainer;
+        return Snackbar.make(binding.getRoot(), text, duration).setAnchorView(anchor);
     }
 
     private void showMarkedReadSnackbar(List<Long> markedIds) {
         if (markedIds.isEmpty()) {
             return;
         }
-        // Marking everything read hides the mark-all-read button, so anchor to what stays.
-        Snackbar.make(binding.getRoot(),
-                        getResources().getQuantityString(R.plurals.snackbar_marked_read, markedIds.size(), markedIds.size()),
+        snackbar(getResources().getQuantityString(R.plurals.snackbar_marked_read, markedIds.size(), markedIds.size()),
                         Snackbar.LENGTH_LONG)
-                .setAnchorView(addButtonOrStack())
                 .setAction(R.string.action_undo, v -> viewModel.markUnread(markedIds))
                 .show();
     }
