@@ -15,4 +15,8 @@
 local.properties
 keystore.properties
 
-CLAUDE.md
+# Signing material and release artifacts
+*.jks
+*.keystore
+/release/
+/app/release/
