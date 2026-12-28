@@ -7,6 +7,7 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 ### Changed
 - Messages about OPML imports and tags that couldn't be saved show as short pop-ups
 - The "New item" menu follows Material 3: the list stays visible behind it, the choices are pill-shaped and the close button is round
+- "Mark all as read" moved from a floating button to the top bar, so it no longer shifts around "New item"
 
 ### Fixed
 - A crash when a tag couldn't be created after leaving the article list
