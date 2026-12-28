@@ -11,6 +11,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -267,8 +268,11 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
 
                     @Override
                     public void onError(Exception e) {
-                        snackbar(getString(R.string.error_tag_create_failed, e.getMessage()),
-                                Snackbar.LENGTH_SHORT).show();
+                        if (binding != null) {
+                            Toast.makeText(requireContext(),
+                                    getString(R.string.error_tag_create_failed, e.getMessage()),
+                                    Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }));
     }
@@ -338,8 +342,9 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                 if (binding == null) {
                     return;
                 }
-                snackbar(getResources().getQuantityString(R.plurals.opml_imported, count, count),
-                        Snackbar.LENGTH_LONG).show();
+                Toast.makeText(requireContext(),
+                        getResources().getQuantityString(R.plurals.opml_imported, count, count),
+                        Toast.LENGTH_LONG).show();
                 if (count > 0) {
                     syncWasRunning = true;
                     binding.swipeRefresh.setRefreshing(true);
@@ -352,8 +357,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                 if (binding == null) {
                     return;
                 }
-                snackbar(getString(R.string.opml_import_failed, e.getMessage()),
-                        Snackbar.LENGTH_LONG).show();
+                Toast.makeText(requireContext(), getString(R.string.opml_import_failed, e.getMessage()),
+                        Toast.LENGTH_LONG).show();
             }
         });
     }
