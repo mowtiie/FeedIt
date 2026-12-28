@@ -9,6 +9,8 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 - The "New item" menu follows Material 3: the list stays visible behind it, the choices are pill-shaped and the close button is round
 - "Mark all as read" moved from a floating button to the top bar, so it no longer shifts around "New item"
 - Filter and sort are one button that opens a sheet; Feeds and Tags sort from the same kind of sheet
+- Settings is simpler: fewer groups of list rows, Contrast opens a list, "Apply to existing feeds" is now a checkbox under "Open new feeds in", and the battery row only shows when something needs fixing
+- Contrast is turned off while dynamic colors are on, where it had no effect
 
 ### Fixed
 - A crash when a tag couldn't be created after leaving the article list
