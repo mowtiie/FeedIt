@@ -4,6 +4,12 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+### Changed
+- Messages about OPML imports and tags that couldn't be saved show as short pop-ups
+
+### Fixed
+- A crash when a tag couldn't be created after leaving the article list
+
 ## [1.4] - 2026-12-13
 
 ### Changed
