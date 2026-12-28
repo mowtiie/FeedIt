@@ -67,13 +67,14 @@ Upgrades: 2 added `feeds.last_error`; 3 replaced single-column article indexes w
 ## Navigation
 
 - `MainActivity` hosts the app bar, the drawer and the `NavHostFragment`.
-- Drawer destinations: All, Starred, Feeds, Tags, Settings. The startup page is All or Starred.
+- The article list is the start screen and the only one with the drawer, which opens Feeds, Tags and Settings; each has an up arrow back to the list.
+- Starred is a filter on the list, chosen in the sort and filter sheet and remembered.
 - Other destinations: one feed's articles, Add or edit feed, Feed notifications.
 - `ArticleDetailActivity` is the reader; `NotificationOpenActivity` opens an article from a notification.
 
 ## Settings
 
-Theme (system, light, dark), contrast (standard, medium, high), dynamic color, startup page, article layout (list, card, magazine), default open mode (in app or browser), reader text size, notifications, Wi-Fi only, sync frequency, retention, OPML import and export, and about.
+Theme (system, light, dark), contrast (standard, medium, high), dynamic color, article layout (list, card, magazine), default open mode (in app or browser), reader text size, notifications, Wi-Fi only, sync frequency, retention, OPML import and export, and about.
 
 ## Backup
 

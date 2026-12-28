@@ -106,7 +106,6 @@ public class SettingsFragment extends Fragment {
         binding.rowDynamicColors.getRoot().setVisibility(
                 DynamicColors.isDynamicColorAvailable() ? View.VISIBLE : View.GONE);
 
-        bindRow(binding.rowStartupPage, R.string.label_startup_page);
         bindRow(binding.rowArticleLayout, R.string.label_article_layout_title);
         bindRow(binding.rowReaderTextSize, R.string.label_reader_text_size_title);
         bindRow(binding.rowDefaultOpenMode, R.string.label_default_open_mode_title);
@@ -180,7 +179,6 @@ public class SettingsFragment extends Fragment {
 
     private void setupListeners() {
         onClick(binding.rowContrast, this::showContrastDialog);
-        onClick(binding.rowStartupPage, this::showStartupPageDialog);
         // Shade alone doesn't say which button is selected, so it also gets a checkmark.
         binding.toggleDarkMode.addOnButtonCheckedListener((group, id, checked) -> showCheckmarks(group));
         binding.rowWifiOnly.switchSetting.setOnCheckedChangeListener(
@@ -260,23 +258,6 @@ public class SettingsFragment extends Fragment {
         }
     }
 
-    private String startupPageName(String page) {
-        return getString(PrefsKeys.STARTUP_PAGE_STARRED.equals(page) ? R.string.nav_starred : R.string.nav_all);
-    }
-
-    private void showStartupPageDialog() {
-        String[] values = {PrefsKeys.STARTUP_PAGE_ALL, PrefsKeys.STARTUP_PAGE_STARRED};
-        String[] labels = {getString(R.string.nav_all), getString(R.string.nav_starred)};
-        int checked = PrefsKeys.STARTUP_PAGE_STARRED.equals(viewModel.getStartupPage().getValue()) ? 1 : 0;
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.label_startup_page)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    viewModel.setStartupPage(values[which]);
-                    dialog.dismiss();
-                })
-                .show();
-    }
-
     private void onVersionClicked() {
         easterEggCounter++;
         if (easterEggCounter == 7) {
@@ -346,9 +327,6 @@ public class SettingsFragment extends Fragment {
             }
             binding.toggleDarkMode.check(id);
         });
-
-        viewModel.getStartupPage().observe(getViewLifecycleOwner(), page ->
-                setSupporting(binding.rowStartupPage, startupPageName(page)));
 
         viewModel.getContrastLevel().observe(getViewLifecycleOwner(), level -> updateContrastRow());
 

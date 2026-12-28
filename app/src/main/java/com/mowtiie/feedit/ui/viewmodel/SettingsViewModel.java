@@ -28,7 +28,6 @@ public class SettingsViewModel extends AndroidViewModel {
     private final MutableLiveData<String> readerTextSize = new MutableLiveData<>();
     private final MutableLiveData<Boolean> notificationsEnabled = new MutableLiveData<>();
     private final MutableLiveData<String> darkMode = new MutableLiveData<>();
-    private final MutableLiveData<String> startupPage = new MutableLiveData<>();
     private final MutableLiveData<String> contrastLevel = new MutableLiveData<>();
     private final MutableLiveData<Boolean> dynamicColorsEnabled = new MutableLiveData<>();
     private final MutableLiveData<String> articleLayoutStyle = new MutableLiveData<>();
@@ -45,7 +44,6 @@ public class SettingsViewModel extends AndroidViewModel {
         readerTextSize.setValue(settings.getReaderTextSize());
         notificationsEnabled.setValue(settings.areNotificationsEnabled());
         darkMode.setValue(settings.getDarkMode());
-        startupPage.setValue(settings.getStartupPage());
         contrastLevel.setValue(settings.getContrastLevel());
         dynamicColorsEnabled.setValue(settings.isDynamicColorsEnabled());
         articleLayoutStyle.setValue(settings.getArticleLayoutStyle());
@@ -111,10 +109,6 @@ public class SettingsViewModel extends AndroidViewModel {
         return darkMode;
     }
 
-    public LiveData<String> getStartupPage() {
-        return startupPage;
-    }
-
     public LiveData<String> getContrastLevel() {
         return contrastLevel;
     }
@@ -156,11 +150,6 @@ public class SettingsViewModel extends AndroidViewModel {
         settings.setDarkMode(mode);
         darkMode.setValue(mode);
         ThemeManager.applyDarkMode(mode);
-    }
-
-    public void setStartupPage(String page) {
-        settings.setStartupPage(page);
-        startupPage.setValue(page);
     }
 
     public void setContrastLevel(String level) {

@@ -12,6 +12,11 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 - Settings is simpler: fewer groups of list rows, Contrast opens a list, "Apply to existing feeds" is now a checkbox under "Open new feeds in", and the battery row only shows when something needs fixing
 - Contrast is turned off while dynamic colors are on, where it had no effect
 - The navigation drawer has a compact title instead of a tall banner
+- All and Starred are one article list: "Starred" is a filter in the sort and filter sheet, and the drawer holds Feeds, Tags and Settings
+
+### Removed
+- The startup page setting; if you started on Starred, the Starred filter is on
+- The unread and starred counts in the drawer
 
 ### Fixed
 - A crash when a tag couldn't be created after leaving the article list

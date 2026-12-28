@@ -132,9 +132,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <include
-                    android:id="@+id/row_startup_page"
-                    layout="@layout/item_setting" />
 
                 <include
                     android:id="@+id/row_article_layout"

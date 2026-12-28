@@ -26,7 +26,6 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
-import androidx.navigation.NavGraph;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -42,9 +41,7 @@ import com.mowtiie.feedit.ui.fragments.ArticlesFragment;
 import com.mowtiie.feedit.ui.viewmodel.DrawerViewModel;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The only screen host: the app bar, the navigation drawer and the Navigation component's
@@ -63,8 +60,6 @@ public class MainActivity extends FeedItActivity {
 
     private List<FeedTags> drawerFeeds = Collections.emptyList();
     private List<Tag> drawerTags = Collections.emptyList();
-    private Map<Long, Integer> unreadCounts = new HashMap<>();
-    private int starredCount;
 
     private boolean crashDialogShown;
 
@@ -137,15 +132,10 @@ public class MainActivity extends FeedItActivity {
     private void setupNavigation() {
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         navController = host.getNavController();
+        navController.setGraph(R.navigation.nav_graph);
 
-        NavGraph graph = navController.getNavInflater().inflate(R.navigation.nav_graph);
-        graph.setStartDestination(viewModel.isStartupPageStarred()
-                ? R.id.starredArticlesFragment : R.id.allArticlesFragment);
-        navController.setGraph(graph, null);
-
-        appBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.allArticlesFragment, R.id.starredArticlesFragment,
-                R.id.feedsFragment, R.id.tagsFragment, R.id.settingsFragment)
+        // The article list is home; every other screen sits on top of it with an up arrow.
+        appBarConfiguration = new AppBarConfiguration.Builder(R.id.allArticlesFragment)
                 .setOpenableLayout(binding.drawerLayout)
                 .build();
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
@@ -158,41 +148,15 @@ public class MainActivity extends FeedItActivity {
         return NavigationUI.navigateUp(navController, appBarConfiguration) || super.onSupportNavigateUp();
     }
 
-    /** Keeps the drawer's highlight in step with the screen, and only lets it open on top-level screens. */
+    /** The drawer only opens on the article list. */
     private void onDestinationChanged(NavDestination destination) {
         boolean topLevel = appBarConfiguration.getTopLevelDestinations().contains(destination.getId());
         binding.drawerLayout.setDrawerLockMode(topLevel
                 ? DrawerLayout.LOCK_MODE_UNLOCKED : DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-
-        int navId = navItemFor(destination.getId());
-        if (navId != 0) {
-            binding.navView.setCheckedItem(navId);
-        } else {
-            uncheckDrawerItems();
-        }
-    }
-
-    private static int navItemFor(int destinationId) {
-        if (destinationId == R.id.allArticlesFragment) {
-            return R.id.nav_all;
-        } else if (destinationId == R.id.starredArticlesFragment) {
-            return R.id.nav_starred;
-        } else if (destinationId == R.id.feedsFragment) {
-            return R.id.nav_manage_feeds;
-        } else if (destinationId == R.id.tagsFragment) {
-            return R.id.nav_manage_tags;
-        } else if (destinationId == R.id.settingsFragment) {
-            return R.id.nav_settings;
-        }
-        return 0;
     }
 
     private static int destinationFor(int navItemId) {
-        if (navItemId == R.id.nav_all) {
-            return R.id.allArticlesFragment;
-        } else if (navItemId == R.id.nav_starred) {
-            return R.id.starredArticlesFragment;
-        } else if (navItemId == R.id.nav_manage_feeds) {
+        if (navItemId == R.id.nav_manage_feeds) {
             return R.id.feedsFragment;
         } else if (navItemId == R.id.nav_manage_tags) {
             return R.id.tagsFragment;
@@ -209,23 +173,12 @@ public class MainActivity extends FeedItActivity {
     private boolean onDrawerItemSelected(MenuItem item) {
         int destinationId = destinationFor(item.getItemId());
         if (destinationId != 0) {
-            navigateTopLevel(destinationId);
+            NavOptions options = new NavOptions.Builder().setLaunchSingleTop(true).build();
+            navController.navigate(destinationId, null, options);
         }
         binding.drawerLayout.closeDrawer(GravityCompat.START);
-        return destinationId != 0;
-    }
-
-    /** Switches between drawer destinations without stacking them: back returns to the start screen. */
-    private void navigateTopLevel(int destinationId) {
-        NavDestination current = navController.getCurrentDestination();
-        if (current != null && current.getId() == destinationId) {
-            return;
-        }
-        NavOptions options = new NavOptions.Builder()
-                .setLaunchSingleTop(true)
-                .setPopUpTo(navController.getGraph().getStartDestinationId(), false)
-                .build();
-        navController.navigate(destinationId, null, options);
+        // Nothing stays selected: these are screens opened from the list, not places you are in.
+        return false;
     }
 
     private void handleOpenFeedIntent(Intent intent) {
@@ -273,14 +226,6 @@ public class MainActivity extends FeedItActivity {
             drawerTags = tags;
             rebuildDrawerBadges();
         });
-        viewModel.getUnreadCounts().observe(this, counts -> {
-            unreadCounts = counts;
-            rebuildDrawerBadges();
-        });
-        viewModel.getStarredCount().observe(this, count -> {
-            starredCount = count != null ? count : 0;
-            rebuildDrawerBadges();
-        });
     }
 
     private void maybePromptForNotifications() {
@@ -304,27 +249,8 @@ public class MainActivity extends FeedItActivity {
 
     private void rebuildDrawerBadges() {
         Menu menu = binding.navView.getMenu();
-        int totalUnread = 0;
-        for (int count : unreadCounts.values()) {
-            totalUnread += count;
-        }
-        setBadge(menu.findItem(R.id.nav_all), totalUnread);
-        setBadge(menu.findItem(R.id.nav_starred), starredCount);
         setBadge(menu.findItem(R.id.nav_manage_feeds), drawerFeeds.size());
         setBadge(menu.findItem(R.id.nav_manage_tags), drawerTags.size());
-    }
-
-    private void uncheckDrawerItems() {
-        Menu menu = binding.navView.getMenu();
-        for (int i = 0; i < menu.size(); i++) {
-            MenuItem item = menu.getItem(i);
-            item.setChecked(false);
-            if (item.hasSubMenu()) {
-                for (int j = 0; j < item.getSubMenu().size(); j++) {
-                    item.getSubMenu().getItem(j).setChecked(false);
-                }
-            }
-        }
     }
 
     private void setBadge(MenuItem item, int count) {

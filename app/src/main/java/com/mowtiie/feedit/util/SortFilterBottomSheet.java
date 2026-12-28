@@ -28,16 +28,16 @@ public final class SortFilterBottomSheet {
     /** The returned dialog should be dismissed with the screen that opened it. */
     public static BottomSheetDialog showSort(Context context, @StringRes int[] sortLabels,
                                              int selectedSort, IntConsumer onSort) {
-        return show(context, sortLabels, selectedSort, onSort, null, null, null);
+        return show(context, sortLabels, selectedSort, onSort, null, null, 0, null);
     }
 
     /**
-     * @param onFilter receives the checked state of every filter, in the order of the labels. At
-     *                 least one of them always stays checked.
+     * @param required at least one of this many filters, counted from the first, stays checked
+     * @param onFilter receives the checked state of every filter, in the order of the labels
      */
     public static BottomSheetDialog show(Context context, @StringRes int[] sortLabels, int selectedSort,
                                          IntConsumer onSort, @Nullable @StringRes int[] filterLabels,
-                                         @Nullable boolean[] filterChecked,
+                                         @Nullable boolean[] filterChecked, int required,
                                          @Nullable Consumer<boolean[]> onFilter) {
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         dialog.setContentView(R.layout.bottom_sheet_sort_filter);
@@ -64,11 +64,24 @@ public final class SortFilterBottomSheet {
                     filterGroup.check(filterChips.get(i).getId());
                 }
             }
+            boolean[] applied = filterChecked.clone();
             filterGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
                 boolean[] checked = new boolean[filterChips.size()];
+                boolean anyRequired = false;
                 for (int i = 0; i < checked.length; i++) {
                     checked[i] = checkedIds.contains(filterChips.get(i).getId());
+                    anyRequired |= i < required && checked[i];
                 }
+                if (!anyRequired) {
+                    // Put back the one just turned off; that calls this listener again.
+                    for (int i = 0; i < required; i++) {
+                        if (applied[i]) {
+                            filterChips.get(i).setChecked(true);
+                        }
+                    }
+                    return;
+                }
+                System.arraycopy(checked, 0, applied, 0, checked.length);
                 onFilter.accept(checked);
             });
         }

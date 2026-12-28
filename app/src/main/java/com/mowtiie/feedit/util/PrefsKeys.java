@@ -21,8 +21,9 @@ public final class PrefsKeys {
     public static final String NOTIFICATIONS_ENABLED = "notifications_enabled";
     public static final String DARK_MODE = "dark_mode";
 
+    public static final String STARRED_ONLY = "starred_only";
+    /** Written up to 1.4; still read so that "Starred" users keep their view. */
     public static final String STARTUP_PAGE = "startup_page";
-    public static final String STARTUP_PAGE_ALL = "all";
     public static final String STARTUP_PAGE_STARRED = "starred";
 
     public static final String CONTRAST_LEVEL = "contrast_level";

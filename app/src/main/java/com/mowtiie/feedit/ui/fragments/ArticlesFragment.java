@@ -56,7 +56,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The article list for one scope: everything, starred, or a single feed. The nav graph has one
+ * The article list for one scope: everything, or a single feed. The nav graph has one
  * destination per scope, all backed by this class; the {@code scope} argument picks the behavior.
  */
 public class ArticlesFragment extends Fragment implements ArticleAdapter.Listener {
@@ -66,7 +66,6 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public static final String ARG_FEED_TITLE = "feedTitle";
 
     public static final String SCOPE_ALL = "all";
-    public static final String SCOPE_STARRED = "starred";
     public static final String SCOPE_FEED = "feed";
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
@@ -163,9 +162,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     }
 
     private void applyScope() {
-        if (SCOPE_STARRED.equals(scope)) {
-            viewModel.selectStarred();
-        } else if (SCOPE_FEED.equals(scope)) {
+        if (SCOPE_FEED.equals(scope)) {
             viewModel.selectFeed(feedId);
             String title = getArguments() != null ? getArguments().getString(ARG_FEED_TITLE) : null;
             if (title != null) {
@@ -399,6 +396,11 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         if (query != null && !query.trim().isEmpty()) {
             kaomojiRes = R.string.empty_state_no_results_kaomoji;
             captionRes = R.string.empty_state_no_results;
+        } else if (viewModel.isStarredOnly()) {
+            kaomojiRes = R.string.empty_state_no_articles_kaomoji;
+            captionRes = viewModel.isShowRead() && viewModel.isShowUnread()
+                    ? R.string.empty_state_no_starred
+                    : R.string.empty_state_no_matching_starred;
         } else if (!viewModel.isShowRead() && viewModel.isShowUnread()) {
             kaomojiRes = R.string.empty_state_all_caught_up_kaomoji;
             captionRes = R.string.empty_state_all_caught_up;
@@ -468,9 +470,13 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         sortFilterSheet = SortFilterBottomSheet.show(requireContext(),
                 SORT_LABELS, Arrays.asList(SORT_ORDERS).indexOf(viewModel.getSortOrder()),
                 index -> viewModel.setSortOrder(SORT_ORDERS[index]),
-                new int[]{R.string.filter_show_unread, R.string.filter_show_read},
-                new boolean[]{viewModel.isShowUnread(), viewModel.isShowRead()},
-                checked -> viewModel.setReadStateFilter(checked[1], checked[0]));
+                new int[]{R.string.filter_show_unread, R.string.filter_show_read, R.string.filter_starred},
+                new boolean[]{viewModel.isShowUnread(), viewModel.isShowRead(), viewModel.isStarredOnly()},
+                // Unread or Read has to stay on; Starred narrows whatever they match.
+                2, checked -> {
+                    viewModel.setReadStateFilter(checked[1], checked[0]);
+                    viewModel.setStarredOnly(checked[2]);
+                });
     }
 
     private void updateSearchHint() {
