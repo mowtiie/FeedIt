@@ -4,21 +4,21 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [1.5] - 2026-12-29
+
+### Added
+- A privacy policy, linked from Settings
+
 ### Changed
-- Messages about OPML imports and tags that couldn't be saved show as short pop-ups
-- The "New item" menu follows Material 3: the list stays visible behind it, the choices are pill-shaped and the close button is round
-- "Mark all as read" moved from a floating button to the top bar, so it no longer shifts around "New item"
-- Filter and sort are one button that opens a sheet; Feeds and Tags sort from the same kind of sheet
-- Settings is simpler: fewer groups of list rows, Contrast opens a list, "Apply to existing feeds" is now a checkbox under "Open new feeds in", and the battery row only shows when something needs fixing
+- All and Starred are one article list, titled "Articles", with "Starred" as a filter
+- The drawer has a compact title and holds Articles (with an unread badge), Feeds, Tags and Settings
+- Filter and sort are one button that opens a sheet; Feeds and Tags sort the same way
+- "Mark all as read" moved to the top bar
+- Add buttons are round with just an icon, and the "New item" menu follows Material 3
+- Simpler Settings, with a reordered About section and "Backup and restore" for OPML
 - Contrast is turned off while dynamic colors are on, where it had no effect
-- The navigation drawer has a compact title instead of a tall banner
-- All and Starred are one article list: "Starred" is a filter in the sort and filter sheet
-- The drawer holds Articles (with an unread badge), Feeds, Tags and Settings
-- The article list is titled "Articles"
-- The add buttons on Articles, Feeds and Tags are round floating buttons with just an icon
-- The About settings are in a new order, each with a subtitle, and include a privacy policy
-- The license opens on its own screen instead of a dialog, with text that wraps to the screen
-- The settings group for OPML import and export is called "Backup and restore"
+- The license opens on its own screen
+- Messages about OPML imports and unsaved tags show as short pop-ups
 
 ### Removed
 - The startup page setting; if you started on Starred, the Starred filter is on
@@ -107,7 +107,8 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 
 First release: an RSS and Atom reader with tags, starred articles, background sync and OPML import and export.
 
-[Unreleased]: https://github.com/mowtiie/FeedIt/compare/v1.4...HEAD
+[Unreleased]: https://github.com/mowtiie/FeedIt/compare/v1.5...HEAD
+[1.5]: https://github.com/mowtiie/FeedIt/compare/v1.4...v1.5
 [1.4]: https://github.com/mowtiie/FeedIt/compare/v1.3...v1.4
 [1.3]: https://github.com/mowtiie/FeedIt/compare/v1.2...v1.3
 [1.2]: https://github.com/mowtiie/FeedIt/compare/v1.1...v1.2

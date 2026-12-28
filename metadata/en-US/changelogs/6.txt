@@ -1,0 +1,8 @@
+- One "Articles" list, with Starred as a filter
+- Simpler navigation drawer with an unread badge
+- Filter and sort in one sheet
+- "Mark all as read" moved to the top bar
+- New round add buttons
+- Simpler Settings and a privacy policy
+- License on its own screen
+- Fixed a crash when a tag couldn't be created
