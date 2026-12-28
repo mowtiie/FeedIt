@@ -105,7 +105,10 @@ public class MainActivity extends FeedItActivity {
         View header = binding.navView.getHeaderView(0);
         int paddingTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(header, (view, insets) -> {
-            int statusBar = insets.getInsets(
+            // The window's own insets: the ones passed down here can arrive already used up by the
+            // content beside the drawer, for instance once a snackbar has been shown.
+            WindowInsetsCompat window = ViewCompat.getRootWindowInsets(view);
+            int statusBar = (window != null ? window : insets).getInsets(
                     WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top;
             view.setPadding(view.getPaddingLeft(), paddingTop + statusBar,
                     view.getPaddingRight(), view.getPaddingBottom());
