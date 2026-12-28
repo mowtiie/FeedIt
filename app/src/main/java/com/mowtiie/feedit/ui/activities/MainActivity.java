@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,6 +37,7 @@ import com.mowtiie.feedit.crash.CrashReporter;
 import com.mowtiie.feedit.databinding.ActivityMainBinding;
 import com.mowtiie.feedit.ui.fragments.ArticlesFragment;
 import com.mowtiie.feedit.ui.viewmodel.DrawerViewModel;
+import com.mowtiie.feedit.util.BadgeText;
 
 /**
  * The only screen host: the app bar, the navigation drawer and the Navigation component's
@@ -276,11 +278,15 @@ public class MainActivity extends FeedItActivity {
         TextView badge = (TextView) item.getActionView();
         if (badge == null) {
             badge = (TextView) getLayoutInflater().inflate(R.layout.view_nav_badge, binding.navView, false);
-            badge.setLayoutParams(new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            badge.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
             item.setActionView(badge);
         }
-        // Emptied, not removed: NavigationView keeps showing an action view that is set back to null.
-        badge.setText(count > 0 ? String.valueOf(count) : "");
+        // Hidden, not removed: NavigationView keeps showing an action view that is set back to null.
+        badge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        badge.setText(BadgeText.format(count));
+        badge.setContentDescription(count > BadgeText.MAX_COUNT
+                ? getString(R.string.content_desc_unread_capped)
+                : getResources().getQuantityString(R.plurals.content_desc_unread, count, count));
     }
 }

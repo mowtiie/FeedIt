@@ -14,6 +14,11 @@
     <string name="action_mark_all_read">Mark all read</string>
     <string name="action_undo">Undo</string>
     <string name="error_tag_create_failed">Couldn\'t create tag: %1$s</string>
+    <plurals name="content_desc_unread">
+        <item quantity="one">%1$d unread article</item>
+        <item quantity="other">%1$d unread articles</item>
+    </plurals>
+    <string name="content_desc_unread_capped">More than 999 unread articles</string>
     <plurals name="opml_exported">
         <item quantity="one">Exported %d feed</item>
         <item quantity="other">Exported %d feeds</item>
