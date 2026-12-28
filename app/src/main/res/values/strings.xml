@@ -74,7 +74,6 @@
 
     <string name="title_feed_notifications">Feed Notifications</string>
     <string name="label_feed_notifications_title">Manage feed notifications</string>
-    <string name="label_feed_notifications_subtitle">Choose which feeds can send notifications</string>
     <string name="dialog_sort_feeds_title">Sort by</string>
     <string name="sort_feeds_name_asc">Name (A\u2013Z)</string>
     <string name="sort_feeds_name_desc">Name (Z\u2013A)</string>
@@ -154,9 +153,7 @@
     <string name="preferences_app_version">Version</string>
     <string name="preferences_app_license">License</string>
     <string name="preference_app_source_code">Source code</string>
-    <string name="preference_app_source_code_summary">Check the GitHub repository and the README</string>
     <string name="preference_support">Support the developer</string>
-    <string name="preference_support_summary">If you enjoy using FeedIt, you can support its development</string>
     <string name="preference_app_author">Author</string>
 
     <string name="app_license">GNU General Public License V3.0</string>
@@ -176,7 +173,6 @@
     <string name="label_notifications_master_subtitle">Turn off to silence every feed</string>
     <string name="label_appearance">Appearance</string>
     <string name="label_startup_page">Startup page</string>
-    <string name="label_sync">Sync</string>
     <string name="label_sync_frequency_title">Sync frequency</string>
     <string name="label_retention_title">Keep articles for</string>
     <string name="dialog_retention_title">Keep articles for</string>
@@ -186,7 +182,6 @@
     <string name="option_retention_365">1 year</string>
     <string name="option_retention_forever">Forever</string>
     <string name="label_battery_optimization_title">Battery optimization</string>
-    <string name="battery_optimization_unrestricted">Unrestricted — background sync works reliably</string>
     <string name="battery_optimization_restricted">Restricted — background sync may be delayed. Tap to fix.</string>
     <string name="dialog_sync_frequency_title">Sync frequency</string>
     <string name="option_sync_15min">Every 15 minutes</string>
@@ -196,7 +191,6 @@
     <string name="option_sync_4hours">Every 4 hours</string>
     <string name="option_sync_6hours">Every 6 hours</string>
     <string name="option_sync_12hours">Every 12 hours</string>
-    <string name="label_notifications">Notifications</string>
     <string name="label_contrast">Contrast</string>
     <string name="option_contrast_standard">Default</string>
     <string name="option_contrast_medium">Medium</string>
@@ -205,10 +199,7 @@
     <string name="label_dynamic_colors_subtitle">Match the app\'s colors to your wallpaper</string>
 
     <!-- Article layout style picker -->
-    <string name="label_article_list">Article list</string>
-    <string name="label_reading">Reading</string>
     <string name="label_theme">Theme</string>
-    <string name="label_backup_subtitle">Save or restore your feed list (OPML)</string>
     <string name="label_article_layout_title">Article layout</string>
     <string name="dialog_article_layout_title">Article layout</string>
     <string name="option_layout_list">List</string>
@@ -217,10 +208,13 @@
     <string name="option_dark_system">Auto</string>
     <string name="option_dark_light">Light</string>
     <string name="option_dark_dark">Dark</string>
-    <string name="label_feeds_backup">Backup</string>
-    <string name="action_import">Import</string>
-    <string name="action_export">Export</string>
     <string name="action_import_opml">Import OPML</string>
+    <string name="action_export_opml">Export OPML</string>
+    <string name="settings_group_articles">Articles</string>
+    <string name="settings_group_sync">Sync and notifications</string>
+    <string name="settings_group_feed_list">Feed list</string>
+    <string name="contrast_unavailable">Not used while dynamic colors are on</string>
+    <string name="label_apply_open_mode_checkbox">Also change existing feeds. This replaces each feed\'s own choice.</string>
 
     <!-- Empty states -->
     <string name="empty_state_no_results_kaomoji">(・_・;)</string>
@@ -250,12 +244,6 @@
     <string name="hint_search_tags">Search tags</string>
     <string name="empty_state_no_matching_tags">No matching tags</string>
     <string name="sort_recently_added">Recently added</string>
-    <string name="label_apply_open_mode_title">Apply to existing feeds</string>
-    <string name="label_apply_open_mode_subtitle">Use the choice above for every feed you already have</string>
-    <string name="dialog_apply_open_mode_title">Apply to all feeds?</string>
-    <string name="dialog_apply_open_mode_in_app">All feeds will open articles in the app. This replaces each feed\'s own choice.</string>
-    <string name="dialog_apply_open_mode_browser">All feeds will open articles in the browser. This replaces each feed\'s own choice.</string>
-    <string name="action_apply">Apply</string>
     <plurals name="open_mode_applied">
         <item quantity="one">Updated %d feed</item>
         <item quantity="other">Updated %d feeds</item>
