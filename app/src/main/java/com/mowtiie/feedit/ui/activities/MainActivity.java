@@ -240,16 +240,14 @@ public class MainActivity extends FeedItActivity {
         if (item == null) {
             return;
         }
-        if (count <= 0) {
-            item.setActionView(null);
-            return;
-        }
-        if (item.getActionView() == null) {
-            TextView badge = (TextView) getLayoutInflater().inflate(R.layout.view_nav_badge, binding.navView, false);
+        TextView badge = (TextView) item.getActionView();
+        if (badge == null) {
+            badge = (TextView) getLayoutInflater().inflate(R.layout.view_nav_badge, binding.navView, false);
             badge.setLayoutParams(new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
             item.setActionView(badge);
         }
-        ((TextView) item.getActionView()).setText(String.valueOf(count));
+        // Emptied, not removed: NavigationView keeps showing an action view that is set back to null.
+        badge.setText(count > 0 ? String.valueOf(count) : "");
     }
 }
