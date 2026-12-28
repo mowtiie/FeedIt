@@ -237,10 +237,6 @@
                 android:orientation="vertical">
 
                 <include
-                    android:id="@+id/row_version"
-                    layout="@layout/item_setting" />
-
-                <include
                     android:id="@+id/row_license"
                     layout="@layout/item_setting" />
 
@@ -249,11 +245,19 @@
                     layout="@layout/item_setting" />
 
                 <include
+                    android:id="@+id/row_privacy"
+                    layout="@layout/item_setting" />
+
+                <include
                     android:id="@+id/row_support"
                     layout="@layout/item_setting" />
 
                 <include
                     android:id="@+id/row_author"
+                    layout="@layout/item_setting" />
+
+                <include
+                    android:id="@+id/row_version"
                     layout="@layout/item_setting" />
             </LinearLayout>
         </LinearLayout>
