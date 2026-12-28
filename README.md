@@ -6,7 +6,7 @@
 
 **A simple, private place to follow your feeds.**
 
-FeedIt is a free, open-source RSS reader for Android with a Material 3 interface. There is no account, server or analytics: feeds are fetched straight from their sources, and your reading stays on your device.
+FeedIt is a free, open-source feed reader for Android with a Material 3 interface. There is no account, server or analytics: feeds and their images are downloaded straight from their publishers, and your subscriptions and reading history stay on your device.
 
 ![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)
 
@@ -14,30 +14,53 @@ FeedIt is a free, open-source RSS reader for Android with a Material 3 interface
 
 ## Features
 
-* **The formats you follow:** RSS, Atom and JSON Feed. Paste a website address and FeedIt looks for its feed.
-* **Organized your way:** tags, search, sorting, read and unread filters, and starred articles.
-* **Comfortable reading:** a built-in reader with adjustable text size, or open a feed's articles in your browser.
-* **Three layouts:** a text-only list, cards with thumbnails, or a magazine view with large images.
-* **Quick actions:** swipe an article to mark it read or star it, or mark everything in view as read.
-* **Background sync:** choose how often feeds refresh, and get notifications for the ones you pick.
-* **Tidy storage:** old articles are cleared after the period you set. Starred ones are kept.
-* **OPML:** import your subscriptions from another reader, or export them.
-* **Themes and privacy:** light and dark, three contrast levels and optional dynamic color. Crash reports are never sent automatically.
+**Feeds**
+
+* RSS, Atom and JSON Feed. Paste a website address and FeedIt looks for its feed.
+* Tags to group your subscriptions.
+* OPML import and export, to move to or from another reader.
+
+**Reading**
+
+* One article list you can search, sort, and filter by unread, read or starred.
+* A built-in reader with adjustable text size, or open a feed's articles in your browser.
+* List, card and magazine layouts.
+* Swipe an article to mark it read or star it, or mark everything in view as read.
+
+**Sync and storage**
+
+* Background sync from every 15 minutes to every 12 hours, on Wi-Fi only if you like.
+* Notifications for just the feeds you pick.
+* Old articles are cleared after the period you set. Starred ones are kept.
+
+**Appearance and privacy**
+
+* Light and dark themes, three contrast levels and optional dynamic color.
+* Crash reports are never sent automatically.
 
 ## Screenshots
 
-<div align="center">
-  <img src="metadata/en-US/images/screenshots/screenshot_1.jpg" alt="The article list" width="30%" />
-  <img src="metadata/en-US/images/screenshots/screenshot_2.jpg" alt="The article list in dark theme" width="30%" />
-  <img src="metadata/en-US/images/screenshots/screenshot_7.jpg" alt="Reading an article" width="30%" />
-</div>
+### Phone
+
+<p align="center">
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-1.jpg" width="200" alt="The article list"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-2.jpg" width="200" alt="Reading an article"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-3.jpg" width="200" alt="Sorting and filtering"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-4.jpg" width="200" alt="The magazine layout"></a>
+</p>
+<p align="center">
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-5.jpg" width="200" alt="Feeds and their tags"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-6.jpg" width="200" alt="Adding a website"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-7.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-7.jpg" width="200" alt="Dark theme"></a>
+  <a href="metadata/en-US/images/phoneScreenshots/screenshot-8.jpg"><img src="metadata/en-US/images/phoneScreenshots/screenshot-8.jpg" width="200" alt="Sync and notification settings"></a>
+</p>
 
 ## Getting started
 
 You need Android 10 or later.
 
-1. Tap **Add Feed** and enter a feed or website address.
-2. Or choose **Import OPML** to bring in your subscriptions.
+1. Tap **New item**, then **New feed**, and enter a feed or website address.
+2. Or open **Settings** and choose **Import OPML** to bring in your subscriptions.
 3. Tap an article to start reading.
 
 To build the app yourself, see [docs/BUILDING.md](docs/BUILDING.md).
