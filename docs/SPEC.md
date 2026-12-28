@@ -81,7 +81,7 @@ Android backup includes the database and shared preferences only.
 
 ## Roadmap
 
-Released up to 1.4. What comes next is not decided.
+Released up to 1.4. The current cycle is 1.5; its scope is not decided yet.
 
 ## Known gaps
 
