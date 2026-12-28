@@ -17,7 +17,6 @@ import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -69,16 +68,6 @@ public class FeedsFragment extends Fragment implements FeedAdapter.Listener {
         adapter = new FeedAdapter(this);
         binding.recyclerFeeds.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.recyclerFeeds.setAdapter(adapter);
-        binding.recyclerFeeds.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                if (dy > 0) {
-                    binding.fabAdd.shrink();
-                } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
-                    binding.fabAdd.extend();
-                }
-            }
-        });
 
         viewModel.getFeeds().observe(getViewLifecycleOwner(), feeds -> {
             adapter.submitList(feeds);

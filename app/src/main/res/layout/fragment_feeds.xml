@@ -24,15 +24,15 @@
 
     </FrameLayout>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add"
-        style="@style/Widget.Material3.ExtendedFloatingActionButton.Icon.Primary"
+        style="@style/Widget.Material3.FloatingActionButton.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="24dp"
-        android:text="@string/fab_new_feed"
-        app:icon="@drawable/ic_add" />
+        android:contentDescription="@string/fab_new_feed"
+        android:src="@drawable/ic_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

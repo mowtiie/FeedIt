@@ -183,10 +183,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
                 if (dy > 0) {
-                    fabMenu.setScrollShrunk(true);
                     maybeLoadMore((LinearLayoutManager) recyclerView.getLayoutManager());
-                } else if (dy < 0 || !recyclerView.canScrollVertically(-1)) {
-                    fabMenu.setScrollShrunk(false);
                 }
             }
         });
