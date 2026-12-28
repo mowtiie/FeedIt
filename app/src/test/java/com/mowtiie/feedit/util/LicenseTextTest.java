@@ -23,6 +23,16 @@ public class LicenseTextTest {
     }
 
     @Test
+    public void reflow_doesNotJoinAfterABracketedAddress() {
+        String text = " Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n"
+                + " Everyone is permitted to copy and distribute verbatim copies";
+
+        assertEquals("Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>\n"
+                        + "Everyone is permitted to copy and distribute verbatim copies",
+                LicenseText.reflow(text));
+    }
+
+    @Test
     public void reflow_keepsHeadingsAndShortLinesApart() {
         String text = "                    GNU GENERAL PUBLIC LICENSE\r\n"
                 + "                       Version 3, 29 June 2007\r\n"

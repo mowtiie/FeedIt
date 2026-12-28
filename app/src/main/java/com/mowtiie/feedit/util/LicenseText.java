@@ -26,7 +26,8 @@ public final class LicenseText {
                 result.append(continues && !standsAlone ? ' ' : '\n');
             }
             result.append(content);
-            continues = !standsAlone && line.length() >= WRAPPED_LENGTH;
+            // A line ending in a bracketed address is complete, however long it is.
+            continues = !standsAlone && line.length() >= WRAPPED_LENGTH && !content.endsWith(">");
         }
         return result.toString();
     }

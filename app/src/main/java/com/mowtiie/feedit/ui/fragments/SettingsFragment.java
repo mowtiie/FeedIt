@@ -15,12 +15,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.color.DynamicColors;
@@ -84,6 +86,18 @@ public class SettingsFragment extends Fragment {
         setupRows();
         setupListeners();
         observeViewModel();
+        restoreAppBarLift();
+    }
+
+    /** Coming back, the scroll position returns without a scroll event, so the app bar isn't told. */
+    private void restoreAppBarLift() {
+        AppBarLayout appBar = requireActivity().findViewById(R.id.app_bar_layout);
+        View scroll = binding.scrollContent;
+        OneShotPreDrawListener.add(scroll, () -> {
+            if (scroll.canScrollVertically(-1)) {
+                appBar.setLifted(true);
+            }
+        });
     }
 
     @Override
