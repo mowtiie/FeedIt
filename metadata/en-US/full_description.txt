@@ -1,0 +1,23 @@
+FeedIt is a free, open-source feed reader for Android. Follow the sites you choose and read their articles in one calm list, with no account, ads or algorithm in between.
+
+FOLLOW ANYTHING WITH A FEED
+• RSS, Atom and JSON Feed
+• Paste a website address and FeedIt looks for its feed
+• Organize subscriptions with tags
+• Import and export your feed list as OPML
+
+READ YOUR WAY
+• Built-in reader with adjustable text size, or open articles in your browser
+• List, card and magazine layouts
+• Light and dark themes, three contrast levels and optional dynamic color
+
+STAY ON TOP OF IT
+• Search, sort, and filter by unread, read or starred
+• Swipe to mark an article read or star it, or mark everything in view as read
+• Background sync from every 15 minutes to every 12 hours, on Wi-Fi only if you like
+• Notifications for just the feeds you pick
+
+PRIVACY
+There is no account, server or analytics. Feeds and their images are downloaded straight from their publishers over HTTPS, and your subscriptions and reading history stay on your device. Crash reports are never sent automatically.
+
+FeedIt is free software under the GNU General Public License v3.0.
