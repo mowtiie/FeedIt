@@ -193,12 +193,12 @@
                 android:layout_marginBottom="8dp"
                 android:layout_marginTop="24dp"
                 android:accessibilityHeading="true"
-                android:text="@string/settings_group_feed_list"
+                android:text="@string/settings_group_backup"
                 android:textAppearance="?attr/textAppearanceLabelLarge"
                 android:textColor="?attr/colorPrimary" />
 
             <LinearLayout
-                android:id="@+id/group_feed_list"
+                android:id="@+id/group_backup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">

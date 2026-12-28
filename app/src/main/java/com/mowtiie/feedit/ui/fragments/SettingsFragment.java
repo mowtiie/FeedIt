@@ -162,7 +162,7 @@ public class SettingsFragment extends Fragment {
     /** Rounds the outer corners of each group, counting only the rows that are shown. */
     private void updateSegments() {
         ViewGroup[] groups = {binding.groupAppearance, binding.groupArticles, binding.groupSync,
-                binding.groupFeedList, binding.groupAbout};
+                binding.groupBackup, binding.groupAbout};
         for (ViewGroup group : groups) {
             List<ListItemLayout> rows = new ArrayList<>();
             for (int i = 0; i < group.getChildCount(); i++) {

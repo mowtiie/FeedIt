@@ -209,7 +209,7 @@
     <string name="action_export_opml">Export OPML</string>
     <string name="settings_group_articles">Articles</string>
     <string name="settings_group_sync">Sync and notifications</string>
-    <string name="settings_group_feed_list">Feed list</string>
+    <string name="settings_group_backup">Backup and restore</string>
     <string name="contrast_unavailable">Not used while dynamic colors are on</string>
     <string name="label_apply_open_mode_checkbox">Also change existing feeds. This replaces each feed\'s own choice.</string>
 
