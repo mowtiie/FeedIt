@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/allArticlesFragment"
         android:name="com.mowtiie.feedit.ui.fragments.ArticlesFragment"
-        android:label="@string/app_name">
+        android:label="@string/nav_articles">
         <argument
             android:name="scope"
             android:defaultValue="all"
@@ -18,7 +18,7 @@
     <fragment
         android:id="@+id/feedArticlesFragment"
         android:name="com.mowtiie.feedit.ui.fragments.ArticlesFragment"
-        android:label="@string/app_name">
+        android:label="@string/nav_articles">
         <argument
             android:name="scope"
             android:defaultValue="feed"

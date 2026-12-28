@@ -67,7 +67,7 @@ Upgrades: 2 added `feeds.last_error`; 3 replaced single-column article indexes w
 ## Navigation
 
 - `MainActivity` hosts the app bar, the drawer and the `NavHostFragment`.
-- The article list is the start screen and the only one with the drawer. The drawer shows Articles (selected, with the unread count), Feeds, Tags and Settings; the last three have an up arrow back to the list.
+- The article list is the start screen. It, Feeds, Tags and Settings have the drawer, which shows those four with the current one selected and an unread badge on Articles; Back from the other three returns to the list. Screens opened from them have an up arrow.
 - Starred is a filter on the list, chosen in the sort and filter sheet and remembered.
 - Other destinations: one feed's articles, Add or edit feed, Feed notifications, License.
 - `ArticleDetailActivity` is the reader; `NotificationOpenActivity` opens an article from a notification.

@@ -6,25 +6,25 @@ import android.graphics.drawable.Drawable;
 import android.view.View;
 
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.shape.ShapeAppearanceModel;
 import com.mowtiie.feedit.R;
 
 import java.util.List;
 
 /**
- * Drives the M3-style FAB menu: an extended toggle FAB that morphs between add and close,
- * staggered action items above it, and an invisible layer behind them that closes the menu on a
- * tap outside. The toggle shrinks to its icon while the menu is open or while the list is scrolled
- * down ({@link #setScrollShrunk}); while open it is also the round, primary-colored close button.
+ * Drives the M3-style FAB menu: a toggle FAB that morphs between add and close, staggered action
+ * items above it, and an invisible layer behind them that closes the menu on a tap outside. While
+ * the menu is open the toggle is the round, primary-colored close button.
  */
 public final class FabMenuController {
 
     private static final long DURATION_MS = 200L;
     private static final long STAGGER_MS = 40L;
+    private static final int ADD_ICON_DP = 24;
     private static final int CLOSE_ICON_DP = 20;
 
-    private final ExtendedFloatingActionButton toggle;
+    private final FloatingActionButton toggle;
     private final View scrim;
     private final List<View> items;
     private final float slidePx;
@@ -32,13 +32,12 @@ public final class FabMenuController {
     private final ShapeAppearanceModel closedShape;
     private final ColorStateList closedBackground;
     private final ColorStateList closedIconTint;
-    private final int closedIconSize;
+    private final int addIconPx;
     private boolean expanded;
-    private boolean scrollShrunk;
     private Runnable onExpandedChanged;
 
     /** @param itemsNearestFirst action items ordered from the one closest to the toggle outward */
-    public FabMenuController(ExtendedFloatingActionButton toggle, View scrim, List<View> itemsNearestFirst) {
+    public FabMenuController(FloatingActionButton toggle, View scrim, List<View> itemsNearestFirst) {
         this.toggle = toggle;
         this.scrim = scrim;
         this.items = itemsNearestFirst;
@@ -47,8 +46,8 @@ public final class FabMenuController {
         this.closeIconPx = Math.round(CLOSE_ICON_DP * density);
         this.closedShape = toggle.getShapeAppearanceModel();
         this.closedBackground = toggle.getBackgroundTintList();
-        this.closedIconTint = toggle.getIconTint();
-        this.closedIconSize = toggle.getIconSize();
+        this.closedIconTint = toggle.getImageTintList();
+        this.addIconPx = Math.round(ADD_ICON_DP * density);
 
         toggle.setOnClickListener(v -> toggle());
         scrim.setOnClickListener(v -> collapse());
@@ -61,25 +60,6 @@ public final class FabMenuController {
     /** Runs after the menu opens or closes. */
     public void setOnExpandedChangedListener(Runnable listener) {
         onExpandedChanged = listener;
-    }
-
-    /** Shrinks the toggle to its icon while the list is scrolled down; extends it again otherwise. */
-    public void setScrollShrunk(boolean shrunk) {
-        if (scrollShrunk == shrunk) {
-            return;
-        }
-        scrollShrunk = shrunk;
-        syncToggleExtended();
-    }
-
-    private void syncToggleExtended() {
-        if (expanded || scrollShrunk) {
-            if (toggle.isExtended()) {
-                toggle.shrink();
-            }
-        } else if (!toggle.isExtended()) {
-            toggle.extend();
-        }
     }
 
     private void notifyExpandedChanged() {
@@ -102,7 +82,6 @@ public final class FabMenuController {
         }
         expanded = true;
         styleAsCloseButton(true);
-        syncToggleExtended();
         playToggleIcon(R.drawable.avd_fab_add_to_close);
         toggle.setContentDescription(toggle.getContext().getString(R.string.content_desc_close_menu));
 
@@ -129,9 +108,8 @@ public final class FabMenuController {
         }
         expanded = false;
         styleAsCloseButton(false);
-        syncToggleExtended();
         playToggleIcon(R.drawable.avd_fab_close_to_add);
-        toggle.setContentDescription(toggle.getContext().getString(R.string.action_add));
+        toggle.setContentDescription(toggle.getContext().getString(R.string.fab_new));
 
         scrim.setVisibility(View.GONE);
 
@@ -171,9 +149,8 @@ public final class FabMenuController {
             item.animate().cancel();
             item.setVisibility(View.GONE);
         }
-        toggle.setIconResource(R.drawable.ic_fab_plus);
-        toggle.setContentDescription(toggle.getContext().getString(R.string.action_add));
-        syncToggleExtended();
+        toggle.setImageResource(R.drawable.ic_fab_plus);
+        toggle.setContentDescription(toggle.getContext().getString(R.string.fab_new));
         if (wasExpanded) {
             notifyExpandedChanged();
         }
@@ -187,20 +164,20 @@ public final class FabMenuController {
                     .build());
             toggle.setBackgroundTintList(ColorStateList.valueOf(
                     MaterialColors.getColor(toggle, androidx.appcompat.R.attr.colorPrimary)));
-            toggle.setIconTint(ColorStateList.valueOf(
+            toggle.setImageTintList(ColorStateList.valueOf(
                     MaterialColors.getColor(toggle, com.google.android.material.R.attr.colorOnPrimary)));
-            toggle.setIconSize(closeIconPx);
+            toggle.setMaxImageSize(closeIconPx);
         } else {
             toggle.setShapeAppearanceModel(closedShape);
             toggle.setBackgroundTintList(closedBackground);
-            toggle.setIconTint(closedIconTint);
-            toggle.setIconSize(closedIconSize);
+            toggle.setImageTintList(closedIconTint);
+            toggle.setMaxImageSize(addIconPx);
         }
     }
 
     private void playToggleIcon(int drawableRes) {
-        toggle.setIconResource(drawableRes);
-        Drawable drawable = toggle.getIcon();
+        toggle.setImageResource(drawableRes);
+        Drawable drawable = toggle.getDrawable();
         if (drawable instanceof Animatable) {
             ((Animatable) drawable).start();
         }

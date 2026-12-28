@@ -13,7 +13,9 @@ All notable changes to FeedIt are listed here. The format follows [Keep a Change
 - Contrast is turned off while dynamic colors are on, where it had no effect
 - The navigation drawer has a compact title instead of a tall banner
 - All and Starred are one article list: "Starred" is a filter in the sort and filter sheet
-- The drawer holds Articles (with the unread count), Feeds, Tags and Settings
+- The drawer holds Articles (with an unread badge), Feeds, Tags and Settings
+- The article list is titled "Articles"
+- The add buttons on Articles, Feeds and Tags are round floating buttons with just an icon
 - The license opens on its own screen instead of a dialog, with text that wraps to the screen
 - The settings group for OPML import and export is called "Backup and restore"
 

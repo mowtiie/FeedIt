@@ -59,7 +59,7 @@ FeedIt is a free, open-source feed reader for Android with a Material 3 interfac
 
 You need Android 10 or later.
 
-1. Tap **New item**, then **New feed**, and enter a feed or website address.
+1. Tap **+**, then **Feed**, and enter a feed or website address.
 2. Or open **Settings** and choose **Import OPML** to bring in your subscriptions.
 3. Tap an article to start reading.
 
