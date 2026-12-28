@@ -20,6 +20,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
@@ -92,6 +94,7 @@ public class MainActivity extends FeedItActivity {
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        padDrawerHeaderForStatusBar();
 
         viewModel = new ViewModelProvider(this).get(DrawerViewModel.class);
 
@@ -109,6 +112,19 @@ public class MainActivity extends FeedItActivity {
             crashDialogShown = true;
             CrashReporter.showDialogIfPending(this, saveCrashLauncher);
         }
+    }
+
+    /** NavigationView leaves the status bar to its header. Top only: the bottom inset is the menu's. */
+    private void padDrawerHeaderForStatusBar() {
+        View header = binding.navView.getHeaderView(0);
+        int paddingTop = header.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(header, (view, insets) -> {
+            int statusBar = insets.getInsets(
+                    WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.displayCutout()).top;
+            view.setPadding(view.getPaddingLeft(), paddingTop + statusBar,
+                    view.getPaddingRight(), view.getPaddingBottom());
+            return insets;
+        });
     }
 
     @Override
