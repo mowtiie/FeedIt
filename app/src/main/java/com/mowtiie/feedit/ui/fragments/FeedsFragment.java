@@ -19,6 +19,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.databinding.FragmentFeedsBinding;
@@ -26,15 +27,23 @@ import com.mowtiie.feedit.model.FeedTags;
 import com.mowtiie.feedit.ui.adapters.FeedAdapter;
 import com.mowtiie.feedit.ui.viewmodel.FeedListViewModel;
 import com.mowtiie.feedit.util.InsetsUtil;
+import com.mowtiie.feedit.util.SortFilterBottomSheet;
 
+import java.util.Arrays;
 import java.util.List;
 
 public class FeedsFragment extends Fragment implements FeedAdapter.Listener {
 
     private static final int FAB_CLEARANCE_DP = 96;
+    /** The sort chips, in the order shown; the labels match by position. */
+    private static final FeedListViewModel.SortOrder[] SORT_ORDERS = {FeedListViewModel.SortOrder.NAME_ASC,
+            FeedListViewModel.SortOrder.NAME_DESC, FeedListViewModel.SortOrder.RECENTLY_ADDED};
+    private static final int[] SORT_LABELS = {R.string.sort_feeds_name_asc, R.string.sort_feeds_name_desc,
+            R.string.sort_recently_added};
 
     private FragmentFeedsBinding binding;
     private FeedListViewModel viewModel;
+    private BottomSheetDialog sortSheet;
     private FeedAdapter adapter;
 
     @Nullable
@@ -87,6 +96,10 @@ public class FeedsFragment extends Fragment implements FeedAdapter.Listener {
 
     @Override
     public void onDestroyView() {
+        if (sortSheet != null) {
+            sortSheet.dismiss();
+            sortSheet = null;
+        }
         binding = null;
         super.onDestroyView();
     }
@@ -132,45 +145,23 @@ public class FeedsFragment extends Fragment implements FeedAdapter.Listener {
             }
 
             @Override
-            public void onPrepareMenu(@NonNull Menu menu) {
-                menu.findItem(sortItemId(viewModel.getSortOrder())).setChecked(true);
-            }
-
-            @Override
             public boolean onMenuItemSelected(@NonNull MenuItem item) {
-                FeedListViewModel.SortOrder order = sortOrderFor(item.getItemId());
-                if (order == null) {
+                if (item.getItemId() != R.id.action_sort) {
                     return false;
                 }
-                item.setChecked(true);
-                viewModel.setSortOrder(order);
+                showSortSheet();
                 return true;
             }
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }
 
-    private static int sortItemId(FeedListViewModel.SortOrder order) {
-        switch (order) {
-            case NAME_DESC:
-                return R.id.sort_name_desc;
-            case RECENTLY_ADDED:
-                return R.id.sort_recent;
-            case NAME_ASC:
-            default:
-                return R.id.sort_name_asc;
+    private void showSortSheet() {
+        if (sortSheet != null && sortSheet.isShowing()) {
+            return;
         }
-    }
-
-    @Nullable
-    private static FeedListViewModel.SortOrder sortOrderFor(int itemId) {
-        if (itemId == R.id.sort_name_asc) {
-            return FeedListViewModel.SortOrder.NAME_ASC;
-        } else if (itemId == R.id.sort_name_desc) {
-            return FeedListViewModel.SortOrder.NAME_DESC;
-        } else if (itemId == R.id.sort_recent) {
-            return FeedListViewModel.SortOrder.RECENTLY_ADDED;
-        }
-        return null;
+        sortSheet = SortFilterBottomSheet.showSort(requireContext(), SORT_LABELS,
+                Arrays.asList(SORT_ORDERS).indexOf(viewModel.getSortOrder()),
+                index -> viewModel.setSortOrder(SORT_ORDERS[index]));
     }
 
     @Override

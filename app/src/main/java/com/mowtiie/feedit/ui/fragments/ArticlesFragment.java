@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.work.WorkInfo;
 import androidx.work.WorkManager;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.snackbar.Snackbar;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.data.ArticleDao;
@@ -48,6 +49,7 @@ import com.mowtiie.feedit.util.ArticleUiState;
 import com.mowtiie.feedit.util.BrowserUtil;
 import com.mowtiie.feedit.util.FabMenuController;
 import com.mowtiie.feedit.util.InsetsUtil;
+import com.mowtiie.feedit.util.SortFilterBottomSheet;
 import com.mowtiie.feedit.util.TagEditorDialog;
 
 import java.util.Arrays;
@@ -68,6 +70,11 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
     public static final String SCOPE_FEED = "feed";
 
     private static final long SEARCH_DEBOUNCE_MS = 250L;
+    /** The sort chips, in the order shown; the labels match by position. */
+    private static final ArticleDao.SortOrder[] SORT_ORDERS = {ArticleDao.SortOrder.NEWEST,
+            ArticleDao.SortOrder.OLDEST, ArticleDao.SortOrder.UNREAD_FIRST, ArticleDao.SortOrder.BY_FEED};
+    private static final int[] SORT_LABELS = {R.string.sort_newest, R.string.sort_oldest,
+            R.string.sort_unread_first, R.string.sort_by_feed};
     /** Room under the list for the add button (56 + 24) plus a little air. */
     private static final int FAB_CLEARANCE_DP = 96;
     /** Ask for the next page when this few rows remain below the last visible one. */
@@ -83,6 +90,7 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
 
     private SearchView searchView;
     private MenuItem markAllReadItem;
+    private BottomSheetDialog sortFilterSheet;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
 
@@ -146,6 +154,10 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         cancelPendingSearch();
         searchView = null;
         markAllReadItem = null;
+        if (sortFilterSheet != null) {
+            sortFilterSheet.dismiss();
+            sortFilterSheet = null;
+        }
         binding = null;
         super.onDestroyView();
     }
@@ -431,9 +443,6 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
             @Override
             public void onPrepareMenu(@NonNull Menu menu) {
                 syncMarkAllRead();
-                menu.findItem(R.id.filter_show_read).setChecked(viewModel.isShowRead());
-                menu.findItem(R.id.filter_show_unread).setChecked(viewModel.isShowUnread());
-                menu.findItem(sortItemId(viewModel.getSortOrder())).setChecked(true);
             }
 
             @Override
@@ -443,13 +452,8 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
                     markAllRead();
                     return true;
                 }
-                if (id == R.id.filter_show_read || id == R.id.filter_show_unread) {
-                    return handleReadStateFilterClick(item);
-                }
-                ArticleDao.SortOrder order = sortOrderFor(id);
-                if (order != null) {
-                    item.setChecked(true);
-                    viewModel.setSortOrder(order);
+                if (id == R.id.action_sort_filter) {
+                    showSortFilterSheet();
                     return true;
                 }
                 return false;
@@ -457,48 +461,16 @@ public class ArticlesFragment extends Fragment implements ArticleAdapter.Listene
         }, getViewLifecycleOwner(), Lifecycle.State.RESUMED);
     }
 
-    private static int sortItemId(ArticleDao.SortOrder order) {
-        switch (order) {
-            case OLDEST:
-                return R.id.sort_oldest;
-            case UNREAD_FIRST:
-                return R.id.sort_unread_first;
-            case BY_FEED:
-                return R.id.sort_by_feed;
-            case NEWEST:
-            default:
-                return R.id.sort_newest;
+    private void showSortFilterSheet() {
+        if (sortFilterSheet != null && sortFilterSheet.isShowing()) {
+            return;
         }
-    }
-
-    @Nullable
-    private static ArticleDao.SortOrder sortOrderFor(int itemId) {
-        if (itemId == R.id.sort_newest) {
-            return ArticleDao.SortOrder.NEWEST;
-        } else if (itemId == R.id.sort_oldest) {
-            return ArticleDao.SortOrder.OLDEST;
-        } else if (itemId == R.id.sort_unread_first) {
-            return ArticleDao.SortOrder.UNREAD_FIRST;
-        } else if (itemId == R.id.sort_by_feed) {
-            return ArticleDao.SortOrder.BY_FEED;
-        }
-        return null;
-    }
-
-    /** Toggles one read-state filter item, keeping at least one of the two checked. */
-    private boolean handleReadStateFilterClick(MenuItem item) {
-        boolean newChecked = !item.isChecked();
-        boolean otherChecked = item.getItemId() == R.id.filter_show_unread
-                ? viewModel.isShowRead() : viewModel.isShowUnread();
-        if (!newChecked && !otherChecked) {
-            return true;
-        }
-
-        item.setChecked(newChecked);
-        boolean showRead = item.getItemId() == R.id.filter_show_read ? newChecked : viewModel.isShowRead();
-        boolean showUnread = item.getItemId() == R.id.filter_show_unread ? newChecked : viewModel.isShowUnread();
-        viewModel.setReadStateFilter(showRead, showUnread);
-        return true;
+        sortFilterSheet = SortFilterBottomSheet.show(requireContext(),
+                SORT_LABELS, Arrays.asList(SORT_ORDERS).indexOf(viewModel.getSortOrder()),
+                index -> viewModel.setSortOrder(SORT_ORDERS[index]),
+                new int[]{R.string.filter_show_unread, R.string.filter_show_read},
+                new boolean[]{viewModel.isShowUnread(), viewModel.isShowRead()},
+                checked -> viewModel.setReadStateFilter(checked[1], checked[0]));
     }
 
     private void updateSearchHint() {

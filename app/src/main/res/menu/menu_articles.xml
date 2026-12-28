@@ -17,51 +17,9 @@
         app:showAsAction="collapseActionView|ifRoom" />
 
     <item
-        android:id="@+id/action_filter"
+        android:id="@+id/action_sort_filter"
         android:icon="@drawable/ic_filter"
-        android:title="@string/action_filter"
-        app:showAsAction="ifRoom">
-        <menu>
-            <group
-                android:id="@+id/group_read_state_filter"
-                android:checkableBehavior="all">
-                <item
-                    android:id="@+id/filter_show_unread"
-                    android:checkable="true"
-                    android:checked="true"
-                    android:title="@string/filter_show_unread" />
-                <item
-                    android:id="@+id/filter_show_read"
-                    android:checkable="true"
-                    android:checked="true"
-                    android:title="@string/filter_show_read" />
-            </group>
-        </menu>
-    </item>
-
-    <item
-        android:id="@+id/action_sort"
-        android:icon="@drawable/ic_sort"
-        android:title="@string/action_sort"
-        app:showAsAction="ifRoom">
-        <menu>
-            <group
-                android:id="@+id/group_sort"
-                android:checkableBehavior="single">
-                <item
-                    android:id="@+id/sort_newest"
-                    android:title="@string/sort_newest" />
-                <item
-                    android:id="@+id/sort_oldest"
-                    android:title="@string/sort_oldest" />
-                <item
-                    android:id="@+id/sort_unread_first"
-                    android:title="@string/sort_unread_first" />
-                <item
-                    android:id="@+id/sort_by_feed"
-                    android:title="@string/sort_by_feed" />
-            </group>
-        </menu>
-    </item>
+        android:title="@string/action_sort_filter"
+        app:showAsAction="ifRoom" />
 
 </menu>
