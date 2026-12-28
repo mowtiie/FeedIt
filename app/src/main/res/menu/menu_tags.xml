@@ -13,22 +13,6 @@
         android:id="@+id/action_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/action_sort"
-        app:showAsAction="ifRoom">
-        <menu>
-            <group
-                android:id="@+id/group_sort"
-                android:checkableBehavior="single">
-                <item
-                    android:id="@+id/sort_name_asc"
-                    android:title="@string/sort_feeds_name_asc" />
-                <item
-                    android:id="@+id/sort_name_desc"
-                    android:title="@string/sort_feeds_name_desc" />
-                <item
-                    android:id="@+id/sort_recent"
-                    android:title="@string/sort_recently_added" />
-            </group>
-        </menu>
-    </item>
+        app:showAsAction="ifRoom" />
 
 </menu>
