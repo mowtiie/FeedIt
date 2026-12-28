@@ -7,6 +7,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
 import com.mowtiie.feedit.R;
 import com.mowtiie.feedit.data.RepositoryCallback;
 import com.mowtiie.feedit.databinding.FragmentTagsBinding;
@@ -203,9 +203,9 @@ public class TagsFragment extends Fragment implements TagAdapter.Listener {
                     @Override
                     public void onError(Exception e) {
                         if (binding != null) {
-                            Snackbar.make(binding.getRoot(),
+                            Toast.makeText(requireContext(),
                                     getString(R.string.error_tag_create_failed, e.getMessage()),
-                                    Snackbar.LENGTH_SHORT).setAnchorView(binding.fabAdd).show();
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 }));
